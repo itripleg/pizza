@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pizza bench status</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: an app shell. The show runs on the left and never scrolls away;
+   the state of the project reads in panels on the right. One knob: --primary. */
+:root {
+  color-scheme: dark;
+  --background: 240 10% 3.9%;
+  --card: 240 10% 7.8%;
+  --border: 240 10% 14%;
+  --foreground: 0 0% 98%;
+  --muted-foreground: 217.9 10.6% 64.9%;
+  --primary: 39 100% 50%;          /* the pizza's own accent, same as its display */
+  --good: 142 62% 52%;             /* semantics: fixed, never themed */
+  --bad: 4 86% 62%;
+  --sans: "Geist", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+}
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: hsl(var(--primary) / .35) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: hsl(var(--primary) / .3); border: 3px solid transparent; background-clip: content-box; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / .55); border: 3px solid transparent; background-clip: content-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: hsl(var(--background));
+  background-image: radial-gradient(ellipse at 30% 20%, hsl(var(--primary) / 0.06), transparent 55%);
+  color: hsl(var(--foreground));
+  font: 400 0.9375rem/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid hsl(var(--primary) / 0.5); outline-offset: 2px; }
+.num, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.shell { height: 100%; display: grid; grid-template-rows: 56px minmax(0, 1fr); overflow: hidden; }
+.topbar {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; padding: 0 20px;
+  background: hsl(var(--background) / 0.85); backdrop-filter: blur(14px);
+  border-bottom: 1px solid hsl(var(--border) / 0.5);
+}
+.brand { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+.brand b { font: 400 1.9rem/1 var(--display); color: hsl(var(--primary)); letter-spacing: 0.01em; }
+.eyebrow { font: 500 0.6875rem/1.4 var(--mono); letter-spacing: 0.22em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+.brand .eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.chip {
+  font: 500 0.6875rem/1 var(--mono); letter-spacing: 0.04em; padding: 6px 9px; border-radius: 999px;
+  border: 1px solid hsl(var(--border)); color: hsl(var(--muted-foreground)); white-space: nowrap;
+}
+.chip.good { color: hsl(var(--good)); border-color: hsl(var(--good) / 0.35); background: hsl(var(--good) / 0.08); }
+.chip.open { color: hsl(var(--primary)); border-color: hsl(var(--primary) / 0.3); background: hsl(var(--primary) / 0.15); }
+
+.columns { display: grid; grid-template-columns: clamp(340px, 38vw, 600px) minmax(0, 1fr); min-height: 0; }
+.stage { display: flex; flex-direction: column; gap: 14px; padding: 18px; min-height: 0; overflow-y: auto; border-right: 1px solid hsl(var(--border) / 0.5); }
+.panels { min-height: 0; overflow-y: auto; padding: 18px; }
+.masonry { columns: 2 360px; column-gap: 18px; max-width: 1180px; }
+
+.surface {
+  background: hsl(var(--card) / 0.8); backdrop-filter: blur(8px);
+  border: 1px solid hsl(var(--border) / 0.6); border-radius: 12px;
+}
+.panel { break-inside: avoid; margin: 0 0 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.panel h2 { margin: 0; font: 400 1.5rem/1.15 var(--display); text-wrap: balance; }
+.panel p { margin: 0; color: hsl(var(--muted-foreground)); max-width: 65ch; }
+.panel p b, .panel li b { color: hsl(var(--foreground)); font-weight: 500; }
+
+/* the simulated display */
+.bezel { padding: 10px; border-radius: 14px; background: hsl(240 10% 2%); border: 1px solid hsl(var(--border)); }
+.bezel canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 6px; background: #000; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button { font: 500 0.875rem/1 var(--sans); color: hsl(var(--foreground)); cursor: pointer; border-radius: 10px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); padding: 11px 14px; }
+button:hover { border-color: hsl(var(--primary) / 0.45); }
+#walk { background: hsl(var(--primary)); color: hsl(240 10% 4%); border-color: transparent; font-weight: 600; padding: 12px 18px; min-width: 8.5em; }
+#walk[aria-pressed="true"] { background: hsl(var(--primary) / 0.15); color: hsl(var(--primary)); border-color: hsl(var(--primary) / 0.3); }
+.seg { display: inline-flex; border: 1px solid hsl(var(--border)); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; color: hsl(var(--muted-foreground)); padding: 11px 12px; font-family: var(--mono); }
+.seg button[aria-pressed="true"] { background: hsl(var(--primary) / 0.15); color: hsl(var(--primary)); }
+.pir { margin-left: auto; }
+.honest { font-size: 0.8125rem; color: hsl(var(--muted-foreground)); margin: 0; }
+.lower { flex: 1 1 0; min-height: 232px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; }
+.cast, .log { min-height: 0; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.cast .eyebrow, .log .eyebrow { margin-bottom: 6px; }
+.cast div.row { display: grid; grid-template-columns: 2ch 1fr auto; gap: 10px; font: 400 0.8125rem/1.6 var(--mono); color: hsl(var(--muted-foreground)); padding: 0 6px; margin: 0 -6px; border-radius: 6px; }
+.cast div.row.on { background: hsl(var(--primary) / 0.15); color: hsl(var(--primary)); }
+.log div.row { display: grid; grid-template-columns: 6.5ch 1fr; gap: 12px; font: 400 0.8125rem/1.6 var(--mono); color: hsl(var(--muted-foreground)); }
+.log div.row:first-of-type { color: hsl(var(--foreground)); }
+.log div.row span:first-child { text-align: right; }
+
+/* status panel */
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.fact { padding: 12px; border-radius: 10px; border: 1px solid hsl(var(--border) / 0.6); display: flex; flex-direction: column; gap: 4px; }
+.fact .big { font: 500 1.5rem/1.1 var(--mono); font-variant-numeric: tabular-nums; }
+.fact.good .big { color: hsl(var(--good)); }
+.fact.open .big { color: hsl(var(--primary)); }
+.fact span { font-size: 0.8125rem; color: hsl(var(--muted-foreground)); }
+ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+ul.list li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; color: hsl(var(--muted-foreground)); }
+ul.list li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; margin-top: 0.5em; }
+ul.done li::before { background: hsl(var(--good)); }
+ul.todo li::before { border: 1.5px solid hsl(var(--primary)); }
+ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 10px; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 8px; color: hsl(var(--muted-foreground)); }
+ol.steps li::before { content: counter(s); font: 500 0.75rem/1.9 var(--mono); color: hsl(var(--primary)); }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.875rem; }
+th { text-align: left; font: 500 0.6875rem/1.4 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: hsl(var(--muted-foreground)); padding: 0 10px 6px 0; }
+td { padding: 7px 10px 7px 0; border-top: 1px solid hsl(var(--border) / 0.6); vertical-align: top; color: hsl(var(--muted-foreground)); }
+td:first-child { color: hsl(var(--foreground)); white-space: nowrap; }
+td.r, th.r { text-align: right; padding-right: 0; }
+.scroll-x { overflow-x: auto; }
+
+figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+figure svg, figure img { display: block; width: 100%; height: auto; }
+figure img { border-radius: 8px; border: 1px solid hsl(var(--border)); }
+figure .scroll-x svg { min-width: 620px; }
+figcaption { font-size: 0.8125rem; color: hsl(var(--muted-foreground)); }
+svg text { font-family: var(--mono); font-size: 11.5px; fill: currentColor; }
+svg .box { fill: hsl(var(--card)); stroke: hsl(var(--border)); stroke-width: 1.2; }
+svg .hot { stroke: hsl(var(--primary)); fill: hsl(var(--primary) / 0.12); }
+svg .wire { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: 0.75; }
+svg .lbl { fill: hsl(var(--muted-foreground)); font-size: 10.5px; }
+
+.budget { display: flex; flex-direction: column; gap: 8px; }
+.bar { height: 14px; border-radius: 999px; background: hsl(var(--border)); overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; background: hsl(var(--primary)); }
+.bar i + i { background: hsl(var(--primary) / 0.45); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8125rem; color: hsl(var(--muted-foreground)); }
+.legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; background: hsl(var(--primary)); }
+.legend span:nth-child(2)::before { background: hsl(var(--primary) / 0.45); }
+.legend span:nth-child(3)::before { background: hsl(var(--border)); }
+a { color: hsl(var(--primary)); text-underline-offset: 3px; }
+code { font: 0.8125rem var(--mono); color: hsl(var(--foreground)); background: hsl(var(--border) / 0.6); padding: 1px 5px; border-radius: 5px; }
+
+@media (max-width: 860px) {
+  html, body { height: auto; }
+  .shell { height: auto; overflow: visible; display: block; }
+  .topbar { position: sticky; top: 0; z-index: 5; height: 56px; padding: 0 16px; }
+  .brand .eyebrow, .chip.hash, .topbar .chip.good { display: none; }
+  .columns { display: block; }
+  .stage { border-right: 0; padding: 16px; }
+  .stage { overflow: visible; }
+  .lower { display: flex; flex-direction: column; min-height: 0; }
+  .log { height: 168px; }
+  .panels { overflow: visible; padding: 0 16px 16px; }
+  .facts { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><b>pizza</b><span class="eyebrow">animatronic &middot; mega 2560 &middot; bottango &middot; one pir</span></div>
+    <div class="chips">
+      <span class="chip hash">bottango @ 1b0314a</span>
+      <span class="chip good">compiles for the mega</span>
+      <span class="chip open">not on hardware yet</span>
+    </div>
+  </header>
+
+  <div class="columns">
+    <section class="stage" aria-label="The show, simulated">
+      <div class="eyebrow">the show, simulated</div>
+      <div class="bezel"><canvas id="tft" width="960" height="640" role="img" aria-label="Replica of the pizza's debug display: five servo rows, the PIR state and what the director is doing"></canvas></div>
+      <div class="controls">
+        <button id="walk" type="button" aria-pressed="false">walk up</button>
+        <div class="seg" role="group" aria-label="Clock speed">
+          <button id="x1" type="button" aria-pressed="true">1&times;</button>
+          <button id="x4" type="button" aria-pressed="false">4&times;</button>
+        </div>
+        <button id="power" type="button">power cycle</button>
+        <span id="pir" class="chip pir">pir low</span>
+      </div>
+      <p class="honest">The director's rules, running in this page with stand-in animations. The firmware itself has not run on a Mega.</p>
+      <div class="lower">
+        <div class="cast surface" id="cast"><div class="eyebrow">stand-in animations</div></div>
+        <div class="log surface" id="log" aria-live="off"><div class="eyebrow">timeline</div></div>
+      </div>
+    </section>
+
+    <main class="panels">
+      <div class="masonry">
+
+        <article class="panel surface">
+          <div class="eyebrow">where it stands</div>
+          <h2>Written and checked on a PC. The bench is next.</h2>
+          <div class="facts">
+            <div class="fact good"><div class="big">4/4</div><span>builds compile for the Mega</span></div>
+            <div class="fact good"><div class="big">19/19</div><span>director checks pass</span></div>
+            <div class="fact open"><div class="big">0 min</div><span>on real hardware</span></div>
+          </div>
+          <ul class="list done">
+            <li><span><b>Bottango's driver is the firmware.</b> Version 0.8.0e1, servos straight on the Mega's pins, the PCA9685 gone.</span></li>
+            <li><span><b>The director picks the animation</b> from the one PIR: greet, keep going, sign off.</span></li>
+            <li><span><b>The debug display</b> shows every servo's pulse, the PIR pin and what the director is doing. One line switches it off for the final build.</span></li>
+            <li><span><b>Ours is 21 marked lines</b> inside the driver, plus seven files beside it, so a new driver version drops in.</span></li>
+          </ul>
+          <ul class="list todo">
+            <li><span><b>The real panel.</b> Colours, speed and the panel driver setting are unproven until it is flashed.</span></li>
+            <li><span><b>A real export.</b> The exported builds used a stand-in for the file Bottango generates, and the order it numbers animations in is unknown.</span></li>
+            <li><span><b>The PIR's output.</b> Whether it drives 12V or switches to ground decides the wiring.</span></li>
+          </ul>
+        </article>
+
+        <article class="panel surface">
+          <div class="eyebrow">how a visit goes</div>
+          <h2>One sensor, so the show runs on how long people stay.</h2>
+          <figure>
+            <div class="scroll-x"><svg viewBox="0 0 720 236" role="img" aria-label="The director's states: warming up, resting, greeting, then pause and bit alternating while someone stays, and sign-off back to resting when they have gone">
+              <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+              <rect class="box" x="8" y="40" width="108" height="40" rx="8"/><text x="62" y="64" text-anchor="middle">warming up</text>
+              <rect class="box" x="152" y="40" width="100" height="40" rx="8"/><text x="202" y="64" text-anchor="middle">resting</text>
+              <rect class="box hot" x="292" y="40" width="100" height="40" rx="8"/><text x="342" y="64" text-anchor="middle">greeting</text>
+              <rect class="box" x="436" y="40" width="92" height="40" rx="8"/><text x="482" y="64" text-anchor="middle">pause</text>
+              <rect class="box hot" x="604" y="40" width="100" height="40" rx="8"/><text x="654" y="64" text-anchor="middle">bit</text>
+              <rect class="box hot" x="292" y="166" width="100" height="40" rx="8"/><text x="342" y="190" text-anchor="middle">sign-off</text>
+              <path class="wire" d="M116 60H150" marker-end="url(#ah)"/><text class="lbl" x="133" y="32" text-anchor="middle">30 s</text>
+              <path class="wire" d="M252 60H290" marker-end="url(#ah)"/><text class="lbl" x="271" y="32" text-anchor="middle">PIR on</text>
+              <path class="wire" d="M392 60H434" marker-end="url(#ah)"/><text class="lbl" x="413" y="32" text-anchor="middle">ends</text>
+              <path class="wire" d="M528 52H602" marker-end="url(#ah)"/><text class="lbl" x="565" y="32" text-anchor="middle">1 to 4 s</text>
+              <path class="wire" d="M604 70H530" marker-end="url(#ah)"/><text class="lbl" x="567" y="92" text-anchor="middle">ends</text>
+              <path class="wire" d="M482 80V186H394" marker-end="url(#ah)"/><text class="lbl" x="492" y="140">gone, or 6 bits in</text>
+              <path class="wire" d="M292 186H202V82" marker-end="url(#ah)"/><text class="lbl" x="192" y="140" text-anchor="end">ends</text>
+            </svg></div>
+            <figcaption>Filled boxes are animations and always play to the end. An animation that ends with nobody there goes straight to the sign-off.</figcaption>
+          </figure>
+          <ul class="list done">
+            <li><span><b>Bits are dealt like a shuffled deck.</b> Every one comes up before any repeats, never the same one twice running.</span></li>
+            <li><span><b>Only the rest loop gets interrupted,</b> so it should stay close to the pose every animation starts and ends on.</span></li>
+            <li><span><b>After 6 bits it rests 20 s</b> whoever is watching. The servos cool, and a PIR pin stuck on cannot run the show for ever.</span></li>
+            <li><span><b>Someone counts as there for 4 s</b> after the PIR last saw them, and the PIR is ignored for 30 s after power on.</span></li>
+          </ul>
+        </article>
+
+        <article class="panel surface">
+          <div class="eyebrow">wiring</div>
+          <h2>Signals from the Mega, power from the supply, one ground.</h2>
+          <figure>
+            <div class="scroll-x"><svg viewBox="0 0 720 300" role="img" aria-label="Wiring: the 12V supply feeds the fused servo power and the PIR; the Mega sends servo signals on pins 5 to 9, reads the PIR through a divider on pin 2, carries the display shield on pins 22 to 41 and 44, and talks to Bottango over USB; everything shares one ground">
+              <defs><marker id="aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+              <rect class="box" x="20" y="24" width="110" height="44" rx="8"/><text x="75" y="50" text-anchor="middle">12V supply</text>
+              <rect class="box" x="196" y="24" width="150" height="44" rx="8"/><text x="271" y="50" text-anchor="middle">fuses, conditioning</text>
+              <rect class="box" x="566" y="24" width="134" height="44" rx="8"/><text x="633" y="50" text-anchor="middle">5 servos</text>
+              <rect class="box" x="20" y="128" width="110" height="44" rx="8"/><text x="75" y="154" text-anchor="middle">PIR</text>
+              <rect class="box" x="196" y="128" width="150" height="44" rx="8"/><text x="271" y="154" text-anchor="middle">10k over 4.7k</text>
+              <rect class="box hot" x="400" y="128" width="124" height="44" rx="8"/><text x="462" y="154" text-anchor="middle">Mega 2560</text>
+              <rect class="box" x="418" y="214" width="106" height="40" rx="8"/><text x="471" y="238" text-anchor="middle">TFT, dev only</text>
+              <rect class="box" x="566" y="214" width="134" height="40" rx="8"/><text x="633" y="238" text-anchor="middle">USB, Bottango</text>
+              <path class="wire" d="M130 46H194" marker-end="url(#aw)"/><text class="lbl" x="162" y="38" text-anchor="middle">12V</text>
+              <path class="wire" d="M346 46H564" marker-end="url(#aw)"/><text class="lbl" x="455" y="38" text-anchor="middle">servo power</text>
+              <path class="wire" d="M75 68V126" marker-end="url(#aw)"/><text class="lbl" x="83" y="101">12V</text>
+              <path class="wire" d="M130 150H194" marker-end="url(#aw)"/><text class="lbl" x="162" y="142" text-anchor="middle">output</text>
+              <path class="wire" d="M346 150H398" marker-end="url(#aw)"/><text class="lbl" x="372" y="142" text-anchor="middle">pin 2</text>
+              <path class="wire" d="M524 142H604V70" marker-end="url(#aw)"/><text class="lbl" x="612" y="110">signal, pins 5 to 9</text>
+              <path class="wire" d="M650 214V162H526" marker-end="url(#aw)"/><text class="lbl" x="658" y="192">pins 0, 1</text>
+              <path class="wire" d="M471 172V212" marker-start="url(#aw)" marker-end="url(#aw)"/><text class="lbl" x="479" y="197">22 to 41, 44</text>
+              <path class="wire" d="M20 284H700" stroke-dasharray="5 4"/>
+              <path class="wire" d="M40 172V284M216 172V284M408 172V284M690 68V284" stroke-dasharray="5 4"/>
+              <text class="lbl" x="230" y="276">one common ground: servo supply, PIR, Mega</text>
+            </svg></div>
+            <figcaption>Servo power never comes from the Mega's 5V pin. Without the shared ground the servos jitter or ignore the signal. The divider is only for a PIR that drives 12V; one that switches to ground wires straight to pin 2.</figcaption>
+          </figure>
+        </article>
+
+        <article class="panel surface">
+          <div class="eyebrow">the debug display</div>
+          <h2>What the Mega is doing, without the serial port.</h2>
+          <figure>
+            <img alt="The debug display rendered from the firmware's code: five rows with pin, pulse in microseconds and a marker on a 500 to 2500 scale, the PIR pin reading high with two trips, and the loop time" src="data:image/png;base64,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">
+            <figcaption>Drawn by the firmware's own display code, compiled for the PC with the TFT library's real fonts. The panel on the left is a replica for the simulator.</figcaption>
+          </figure>
+          <p>Bottango owns the serial port, so this is the debug channel. It draws one small piece per loop, 5,440 pixels at most, so the driver is never held long enough to drop serial bytes. The loop figure turns red past 20 ms, which is one servo frame.</p>
+        </article>
+
+        <article class="panel surface">
+          <div class="eyebrow">room on the mega</div>
+          <h2>Size follows keyframes, not seconds.</h2>
+          <div class="budget">
+            <div class="bar" role="img" aria-label="Of about 50 kilobytes for animations, a busy 20 second animation takes about 8 and a slow one about 2"><i style="width:16%"></i><i style="width:4%"></i></div>
+            <div class="legend"><span>busy 20 s, keyed every 0.5 s: about 8 KB</span><span>slow 20 s, keyed every 2 s: about 2 KB</span><span>about 50 KB for exported animations</span></div>
+          </div>
+          <p>Bottango stores a move as a curve between two keyframes, roughly 40 bytes per keyframe per servo. These are estimates from the driver's command format; the size of the first generated file is the real figure. The Mega cannot read animations from SD, and the debug display's fonts probably share the budget, so measure with the display off.</p>
+        </article>
+
+        <article class="panel surface">
+          <div class="eyebrow">next on the bench</div>
+          <h2>What turns the open items into facts.</h2>
+          <ol class="steps">
+            <li><span><b>Meter the PIR's output</b> against ground, idle and triggered. Turn its TIME knob to minimum and LUX to the daylight end.</span></li>
+            <li><span><b>Pull the branch on the laptop</b> and install the Bottango app from the same download as the driver.</span></li>
+            <li><span><b>Flash the live build</b> with the display on. A white or scrambled screen means the panel type in the TFT library's own setup file.</span></li>
+            <li><span><b>Add the five servos in Bottango</b> as pin servos. Start each at 1000 to 2000 and widen it there.</span></li>
+            <li><span><b>Animate rest, greeting, sign-off and the bits,</b> every one starting and ending on the same pose.</span></li>
+            <li><span><b>Export as code,</b> drop the two generated files beside the sketch, switch on exported playback and flash. The display names what plays, so a swapped index shows at once.</span></li>
+          </ol>
+        </article>
+
+        <article class="panel surface">
+          <div class="eyebrow">the code</div>
+          <h2>Three commits on top of the old demo.</h2>
+          <p><a href="https://github.com/itripleg/pizza/tree/bottango">github.com/itripleg/pizza</a>, branch <code>bottango</code>. The repo is public. <code>main</code> still holds only the old PCA9685 sketch.</p>
+          <div class="scroll-x">
+            <table>
+              <thead><tr><th>build</th><th class="r">flash</th><th class="r">of 253,952</th></tr></thead>
+              <tbody>
+                <tr><td>stock Bottango driver</td><td class="r num">25,002</td><td class="r num">10%</td></tr>
+                <tr><td>live, display on</td><td class="r num">48,382</td><td class="r num">19%</td></tr>
+                <tr><td>exported, director, display on</td><td class="r num">55,088</td><td class="r num">22%</td></tr>
+                <tr><td>exported, director, display off</td><td class="r num">31,330</td><td class="r num">12%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The last row is the final build, before any animation data. The two exported rows were compiled against a stand-in for Bottango's generated file.</p>
+          <div class="scroll-x">
+            <table>
+              <thead><tr><th>ours</th><th>what it is</th></tr></thead>
+              <tbody>
+                <tr><td><code>PizzaConfig.h</code></td><td>every switch: display, PIR pin and polarity, which animation plays which part, the timings</td></tr>
+                <tr><td><code>PizzaDirector</code></td><td>the show's rules, with no Bottango or pin code in them</td></tr>
+                <tr><td><code>PizzaShow</code></td><td>reads the PIR and carries the director's orders to the driver</td></tr>
+                <tr><td><code>PizzaDebugDisplay</code></td><td>the TFT readout</td></tr>
+                <tr><td><code>tools/</code></td><td>the PC test for the director and the PC render of the display</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---- the director: the same rules as PizzaDirector.cpp, with PizzaConfig.h's values ----
+  var CFG = { rest: 0, greeting: 1, signoff: 2, warmupMs: 30000, lingerMs: 4000, gapMinMs: 1000, gapMaxMs: 4000, bitsBeforeBreather: 6, breatherMs: 20000 };
+  var DURATION = [8000, 3000, 3000, 5000, 4200, 6000, 3600, 4800]; // stand-in animations, ms
+  var COUNT = DURATION.length;
+
+  function Director() {
+    var state, part, playingIndex, startedMs, lastMotionMs, motionSeen, pauseUntilMs, restUntilMs, breather, bitsThisVisit, bag, bagNext, lastBit;
+    function has(i) { return i >= 0 && i < COUNT; }
+    function shuffle() {
+      for (var i = bag.length; i > 1; i--) { var j = Math.floor(Math.random() * i); var t = bag[i - 1]; bag[i - 1] = bag[j]; bag[j] = t; }
+      if (bag.length > 1 && bag[0] === lastBit) { var s = bag[0]; bag[0] = bag[bag.length - 1]; bag[bag.length - 1] = s; }
+      bagNext = 0;
+    }
+    function deal() { if (bagNext >= bag.length) { shuffle(); } lastBit = bag[bagNext++]; return lastBit; }
+    function perform(index, what) { state = "performing"; part = what; playingIndex = index; return { kind: "start", index: index, loop: false }; }
+    function rest(now) {
+      state = "resting"; restUntilMs = now + (breather ? CFG.breatherMs : 0);
+      return has(CFG.rest) ? { kind: "start", index: CFG.rest, loop: true } : { kind: "stop" };
+    }
+    function breatherDue() { return CFG.bitsBeforeBreather > 0 && bitsThisVisit >= CFG.bitsBeforeBreather; }
+    function leave(now) { breather = breatherDue(); return has(CFG.signoff) ? perform(CFG.signoff, "signoff") : rest(now); }
+    function nextBit() {
+      if (bag.length > 0) { bitsThisVisit++; return perform(deal(), "bit"); }
+      if (has(CFG.greeting)) { bitsThisVisit++; return perform(CFG.greeting, "greeting"); }
+      return null;
+    }
+    this.begin = function (now) {
+      bag = [];
+      for (var i = 0; i < COUNT; i++) { if (i !== CFG.rest && i !== CFG.greeting && i !== CFG.signoff) { bag.push(i); } }
+      bagNext = bag.length; lastBit = -1;
+      state = "warming"; startedMs = now; motionSeen = false; breather = false; bitsThisVisit = 0; lastMotionMs = 0;
+    };
+    this.update = function (motion, playing, now) {
+      if (motion) { lastMotionMs = now; motionSeen = true; }
+      var present = motionSeen && (now - lastMotionMs) <= CFG.lingerMs;
+      if (state === "warming") {
+        if (now >= startedMs + CFG.warmupMs) { motionSeen = false; breather = false; return rest(now); }
+        return null;
+      }
+      if (state === "resting") {
+        if (breather && now >= restUntilMs) { breather = false; }
+        if (present && now >= restUntilMs) {
+          breather = false; bitsThisVisit = 0;
+          return has(CFG.greeting) ? perform(CFG.greeting, "greeting") : nextBit();
+        }
+        return null;
+      }
+      if (state === "performing") {
+        if (playing) { return null; }
+        if (part === "signoff") { return rest(now); }
+        if (!present || breatherDue()) { return leave(now); }
+        state = "pausing";
+        pauseUntilMs = now + CFG.gapMinMs + Math.floor(Math.random() * (CFG.gapMaxMs - CFG.gapMinMs + 1));
+        return null;
+      }
+      if (!present) { return leave(now); }
+      if (now >= pauseUntilMs) { return nextBit(); }
+      return null;
+    };
+    this.describe = function () {
+      if (state === "warming") { return "warming up"; }
+      if (state === "resting") { return breather ? "breather" : "resting"; }
+      if (state === "pausing") { return "pause"; }
+      if (part === "greeting") { return "greeting"; }
+      if (part === "signoff") { return "sign-off"; }
+      return "bit " + playingIndex;
+    };
+    this.performing = function () { return state === "performing"; };
+  }
+
+  // ---- the stand-in player and servos ----
+  var PINS = [5, 6, 7, 8, 9];
+  var director = new Director();
+  var simMs = 0, speed = 1, present = false, trips = 0, current = null, lastState = "";
+  var rows = [];
+
+  function wobble(a, i, k) { var x = Math.sin((a + 1) * 12.9898 + (i + 1) * 78.233 + k * 37.719) * 43758.5453; return x - Math.floor(x); }
+  function signal(i) {
+    if (!current) { return 1500; }
+    var t = simMs - current.startMs;
+    if (current.loop) { return Math.round(1500 + 70 * Math.sin(2 * Math.PI * t / DURATION[current.index]) * [1, -0.6, 0.8, -1, 0.4][i]); }
+    var u = Math.min(1, t / DURATION[current.index]);
+    var a = current.index;
+    var amp = 250 + 650 * wobble(a, i, 1), turns = 1 + Math.floor(3 * wobble(a, i, 2)), phase = 2 * Math.PI * wobble(a, i, 3);
+    return Math.round(1500 + Math.sin(Math.PI * u) * amp * Math.sin(2 * Math.PI * turns * u + phase));
+  }
+
+  function step(dtMs) {
+    simMs += dtMs * speed;
+    if (current && !current.loop && simMs >= current.startMs + DURATION[current.index]) { current = null; }
+    var order = director.update(present, current !== null, simMs);
+    if (order) { current = order.kind === "start" ? { index: order.index, loop: order.loop, startMs: simMs } : null; }
+    var now = director.describe();
+    if (now !== lastState) { lastState = now; logLine(simMs, now); }
+  }
+
+  // ---- the cast: which stand-in is which, the one playing lit ----
+  var castEl = document.getElementById("cast"), castRows = [], castLit = -2;
+  (function () {
+    for (var i = 0; i < COUNT; i++) {
+      var part = i === CFG.rest ? "rest loop" : i === CFG.greeting ? "greeting" : i === CFG.signoff ? "sign-off" : "bit";
+      var row = document.createElement("div"); row.className = "row";
+      [String(i), part, (DURATION[i] / 1000).toFixed(1) + " s"].forEach(function (t) { var c = document.createElement("span"); c.textContent = t; row.appendChild(c); });
+      castEl.appendChild(row); castRows.push(row);
+    }
+  })();
+  function showCast() {
+    var lit = current ? current.index : -1;
+    if (lit === castLit) { return; }
+    castLit = lit;
+    for (var i = 0; i < COUNT; i++) { castRows[i].className = i === lit ? "row on" : "row"; }
+  }
+
+  // ---- the timeline ----
+  var logEl = document.getElementById("log");
+  function logLine(ms, text) {
+    var row = document.createElement("div"); row.className = "row";
+    var a = document.createElement("span"); a.textContent = (ms / 1000).toFixed(1) + " s";
+    var b = document.createElement("span"); b.textContent = text;
+    row.appendChild(a); row.appendChild(b);
+    logEl.insertBefore(row, logEl.children[1] || null);
+    while (logEl.children.length > 41) { logEl.removeChild(logEl.lastChild); }
+  }
+  function clearLog() { while (logEl.children.length > 1) { logEl.removeChild(logEl.lastChild); } }
+
+  // ---- the display replica: the firmware's layout at twice the size ----
+  var canvas = document.getElementById("tft"), g = canvas.getContext("2d");
+  var css = getComputedStyle(document.documentElement);
+  var PRIMARY = "hsl(" + css.getPropertyValue("--primary").trim().split(/\s+/).join(",") + ")";
+  var GOOD = "#00ff00", TEXT = "#ffffff", LABEL = "#c6c6c6", DIM = "#7b7d7b";
+  var MONO = css.getPropertyValue("--mono");
+  function text(s, x, y, size, colour, align) { g.font = "500 " + size + "px " + MONO; g.fillStyle = colour; g.textAlign = align || "left"; g.textBaseline = "top"; g.fillText(s, x, y); }
+  function draw() {
+    g.fillStyle = "#000"; g.fillRect(0, 0, 960, 640);
+    text("pizza", 24, 14, 46, PRIMARY);
+    text("on its own", 936, 28, 27, PRIMARY, "right");
+    g.fillStyle = PRIMARY; g.fillRect(0, 80, 960, 4);
+    text("id", 24, 94, 26, DIM); text("us", 392, 94, 26, DIM, "right");
+    for (var t = 0; t < 5; t++) { text(String(500 + t * 500), 440 + t * 120, 94, 26, DIM, "center"); }
+    for (var i = 0; i < 5; i++) {
+      var y = 132 + i * 68, mid = y + 34, s = rows[i];
+      text(String(PINS[i]), 24, y + 8, 46, LABEL);
+      text(String(s), 392, y + 8, 46, TEXT, "right");
+      g.fillStyle = DIM; g.fillRect(436, mid, 490, 2);
+      for (var k = 0; k < 5; k++) { g.fillRect(440 + k * 120, mid - 8, 2, 18); }
+      var x = 440 + Math.max(0, Math.min(2000, s - 500)) * 480 / 2000;
+      g.fillStyle = PRIMARY; g.fillRect(x - 4, y + 10, 10, 48);
+    }
+    g.fillStyle = DIM; g.fillRect(0, 552, 960, 2);
+    text("pir pin 2  " + (present ? "high" : "low") + "  x" + trips, 24, 580, 27, present ? GOOD : DIM);
+    text(director.describe(), 420, 580, 27, director.performing() ? PRIMARY : DIM);
+  }
+
+  // ---- controls ----
+  var walk = document.getElementById("walk"), pirChip = document.getElementById("pir");
+  function showPresence() {
+    walk.textContent = present ? "walk away" : "walk up";
+    walk.setAttribute("aria-pressed", String(present));
+    pirChip.textContent = present ? "pir high" : "pir low";
+    pirChip.className = "chip pir" + (present ? " good" : "");
+  }
+  walk.addEventListener("click", function () { present = !present; if (present) { trips++; } showPresence(); });
+  function setSpeed(n) {
+    speed = n;
+    document.getElementById("x1").setAttribute("aria-pressed", String(n === 1));
+    document.getElementById("x4").setAttribute("aria-pressed", String(n === 4));
+  }
+  document.getElementById("x1").addEventListener("click", function () { setSpeed(1); });
+  document.getElementById("x4").addEventListener("click", function () { setSpeed(4); });
+
+  function power(skipWarmup) {
+    simMs = 0; current = null; lastState = ""; present = false; trips = 0; clearLog(); showPresence();
+    director.begin(0);
+    step(0);
+    if (skipWarmup) { simMs = CFG.warmupMs; step(0); }
+  }
+  document.getElementById("power").addEventListener("click", function () { power(false); });
+
+  // opens already warmed up and resting; "power cycle" shows the 30 s warm-up
+  power(true);
+
+  var last = performance.now();
+  function frame(nowMs) {
+    var dt = Math.min(100, nowMs - last); last = nowMs;
+    step(dt);
+    for (var i = 0; i < 5; i++) { rows[i] = signal(i); }
+    draw();
+    showCast();
+    requestAnimationFrame(frame);
+  }
+  for (var i = 0; i < 5; i++) { rows[i] = 1500; }
+  draw();
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(draw); }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
