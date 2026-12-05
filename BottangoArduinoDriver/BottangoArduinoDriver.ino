@@ -3,9 +3,11 @@
 
 #include "src/BottangoCore.h"
 #include "src/BasicCommands.h"
+#include "PizzaDebugDisplay.h" // PIZZA
 
 void setup()
 {
+  PizzaDebug::begin(); // PIZZA: before the driver, so the screen is up before serial opens
   BottangoCore::bottangoSetup();
 }
 
