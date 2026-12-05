@@ -14,7 +14,7 @@
 //   6       1210      |----[]|-------|------|------|
 //   ...
 //   ----------------------------------------------------------
-//   pir pin 2  high  x3      playing         loop 2 ms, peak 6     footer
+//   pir pin 2  high  x3      bit 4           loop 2 ms, peak 6     footer
 //
 // Every draw is a "job" of a few thousand pixels at most, and tick() runs one job
 // per slice. That keeps the longest stall of the driver's loop to a couple of
@@ -77,8 +77,8 @@ namespace PizzaDebug
         const int FOOTER_RULE_Y = 276;
         const int FOOTER_Y = 290;
         const int PIR_W = 180;
-        const int PLAY_X = 210;
-        const int PLAY_W = 90;
+        const int ACTIVITY_X = 210;
+        const int ACTIVITY_W = 90;
         const int LOOP_W = 160;
 
         // ---- timing ----
@@ -117,7 +117,7 @@ namespace PizzaDebug
             JOB_MODE,
             JOB_ROW0,
             JOB_PIR = JOB_ROW0 + MAX_ROWS,
-            JOB_PLAY,
+            JOB_ACTIVITY,
             JOB_LOOP,
             JOB_EMPTY,
             JOB_COUNT
@@ -130,8 +130,9 @@ namespace PizzaDebug
         Mode mode = MODE_WAITING;
         bool modeDirty = true;
 
-        bool playing = false;
-        bool playDirty = true;
+        char activity[14] = "";
+        bool activityLit = false;
+        bool activityDirty = true;
 
         bool emptyShown = false;
 
@@ -336,7 +337,7 @@ namespace PizzaDebug
             strcat(buf, pirHigh ? "  high  x" : "  low  x");
             utoa(pirTrips, num, 10);
             strcat(buf, num);
-            textBox(buf, MARGIN, FOOTER_Y, PIR_W, SMALL, pirHigh ? COL_GOOD : COL_DIM, false);
+            textBox(buf, MARGIN, FOOTER_Y, PIR_W, SMALL, pirHigh == (PIZZA_PIR_ACTIVE == HIGH) ? COL_GOOD : COL_DIM, false);
             pirDirty = false;
             return true;
 #else
@@ -344,21 +345,16 @@ namespace PizzaDebug
 #endif
         }
 
-        bool runPlay()
+        bool runActivity()
         {
-            if (!playDirty)
+            if (!activityDirty)
             {
                 return false;
             }
-            const char *text = "";
-            uint16_t colour = COL_DIM;
-            if (mode == MODE_EXPORTED)
-            {
-                text = playing ? "playing" : "idle";
-                colour = playing ? COL_PRIMARY : COL_DIM;
-            }
-            textBox(text, PLAY_X, FOOTER_Y, PLAY_W, SMALL, colour, false);
-            playDirty = false;
+            // only the exported show has an activity; under the app there is nothing to say
+            const char *text = mode == MODE_EXPORTED ? activity : "";
+            textBox(text, ACTIVITY_X, FOOTER_Y, ACTIVITY_W, SMALL, activityLit ? COL_PRIMARY : COL_DIM, false);
+            activityDirty = false;
             return true;
         }
 
@@ -414,9 +410,9 @@ namespace PizzaDebug
             {
                 return runPir();
             }
-            if (job == JOB_PLAY)
+            if (job == JOB_ACTIVITY)
             {
-                return runPlay();
+                return runActivity();
             }
             if (job == JOB_LOOP)
             {
@@ -478,16 +474,18 @@ namespace PizzaDebug
         {
             mode = newMode;
             modeDirty = true;
-            playDirty = true;
+            activityDirty = true;
         }
     }
 
-    void setPlaying(bool nowPlaying)
+    void setActivity(const char *text, bool lit)
     {
-        if (nowPlaying != playing)
+        if (lit != activityLit || strncmp(text, activity, sizeof(activity) - 1) != 0)
         {
-            playing = nowPlaying;
-            playDirty = true;
+            strncpy(activity, text, sizeof(activity) - 1);
+            activity[sizeof(activity) - 1] = 0;
+            activityLit = lit;
+            activityDirty = true;
         }
     }
 
@@ -575,14 +573,14 @@ namespace PizzaDebug
         }
 
 #ifdef PIZZA_PIR_PIN
-        // read only: the pin's mode belongs to the driver (EXPORTED_ANIMATION_INPUT)
+        // read only: PizzaShow::begin() set the pin's mode
         bool high = digitalRead(PIZZA_PIR_PIN) == HIGH;
         if (high != pirHigh)
         {
             pirHigh = high;
-            if (high)
+            if (high == (PIZZA_PIR_ACTIVE == HIGH))
             {
-                pirTrips++;
+                pirTrips++; // a trip is the pin going to whichever level means motion
             }
             pirDirty = true;
         }

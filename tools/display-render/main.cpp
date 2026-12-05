@@ -123,7 +123,7 @@ int main()
     PizzaDebug::setMode(PizzaDebug::MODE_EXPORTED);
     addAll();
     setAll(rest);
-    PizzaDebug::setPlaying(true);
+    PizzaDebug::setActivity("bit 4", true);
     loops(2000);
     dump("5-exported");
 

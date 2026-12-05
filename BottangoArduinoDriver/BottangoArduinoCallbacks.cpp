@@ -3,6 +3,7 @@
 #include "src/Outgoing.h"
 #include "src/BottangoCore.h"
 #include "PizzaDebugDisplay.h" // PIZZA: every PizzaDebug:: call below is ours, and is a no-op with the display off
+#include "PizzaShow.h"         // PIZZA
 
 namespace Callbacks
 {
@@ -31,6 +32,8 @@ namespace Callbacks
     // This callback occurs BEFORE all effectors process their movement, at the end of the loop.
     void onEarlyLoop()
     {
+        PizzaShow::loop(); // PIZZA: with exported animations, this is where the next one is chosen
+
         // Example for triggering animations in your own logic, while in offline (save to code / SD card) mode
         // if not playing anything, play animation index 2 (the third exported animation) and set it to looping
 
@@ -47,11 +50,7 @@ namespace Callbacks
     // This callback occurs AFTER all effectors process their movement, at the end of the loop.
     void onLateLoop()
     {
-        // PIZZA: the debug display draws here, one small piece per loop
-#if defined(USE_CODE_COMMAND_STREAM) || defined(USE_SD_CARD_COMMAND_STREAM)
-        PizzaDebug::setPlaying(BottangoCore::commandStreamProvider != nullptr && BottangoCore::commandStreamProvider->streamIsInProgress());
-#endif
-        PizzaDebug::tick();
+        PizzaDebug::tick(); // PIZZA: the debug display draws here, one small piece per loop
 
         // EX: Request stop on driver, and disconnect all active connections
         // Outgoing::outgoing_requestShutdown();

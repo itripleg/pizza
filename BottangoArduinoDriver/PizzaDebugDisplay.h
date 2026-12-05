@@ -24,8 +24,9 @@ namespace PizzaDebug
 
     void setMode(Mode mode);
 
-    // exported mode only: is an animation running right now
-    void setPlaying(bool playing);
+    // exported mode only: what the show is doing ("greeting", "bit 4", "resting").
+    // lit: draw it in the accent colour
+    void setActivity(const char *text, bool lit);
 
     // key is any pointer that stays the same for the life of the effector
     void effectorAdded(const void *key, const char *identifier);
@@ -38,7 +39,7 @@ namespace PizzaDebug
 #else
     inline void begin() {}
     inline void setMode(Mode) {}
-    inline void setPlaying(bool) {}
+    inline void setActivity(const char *, bool) {}
     inline void effectorAdded(const void *, const char *) {}
     inline void effectorRemoved(const void *) {}
     inline void effectorSignal(const void *, int) {}
