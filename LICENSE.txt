@@ -1,0 +1,30 @@
+Animatronic pizza firmware
+Copyright (c) 2026 Joshua Bell. All rights reserved, except as allowed below.
+
+WHAT THIS COVERS
+The pizza's own code and documents: the files named Pizza*, the lines marked PIZZA
+in the Bottango driver, the README and everything else outside the
+BottangoArduinoDriver folder. The rest of that folder is the Bottango Arduino
+driver, which belongs to Bottango LLC and keeps its own licence
+(BottangoArduinoDriver/BottangoArduinoLicence.txt).
+
+WHAT YOU MAY DO
+If you are building, running or looking after this pizza, including the shop that
+displays it and anyone either of you asks to help, you may use, copy and change
+this code for that pizza, free of any licence fee.
+
+WHAT NEEDS PERMISSION
+Selling this code, publishing it, or using it in other products or displays. Ask
+first.
+
+PAYMENT
+This licence does not replace or waive any payment agreed for the work. Until that
+payment is made in full, the permission above is for building, testing and
+demonstrating the pizza, and may be withdrawn. Once it is made, the permission is
+permanent.
+
+NO WARRANTY
+This code is provided "as is", without warranty of any kind, express or implied.
+It moves real machinery: whoever installs it is responsible for safe wiring, fuses,
+guarding and supervision. To the extent the law allows, the author is not liable
+for any damage, injury or loss arising from its use.
