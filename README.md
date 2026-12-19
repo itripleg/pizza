@@ -78,8 +78,8 @@ uses" percentage the Arduino IDE prints: animations run out of room long before 
 
 | What you see | What to do |
 |---|---|
-| Nothing happens when you walk up | Wait 30 seconds after plugging in. Then check the sensor's knobs: TIME at minimum, LUX at the daylight end, SENS for range. |
-| It never stops | The sensor is seeing something (heat, a fan, sunlight) or is wired wrongly. Turn SENS down. |
+| Nothing happens when you walk up | Wait 30 seconds after plugging in, then walk past the sensor. |
+| It never stops | The sensor is seeing something (heat, a fan, sunlight) or is wired wrongly. Clear its view for a minute, then try its one knob. |
 | The small light on the Mega blinks fast and nothing moves | The animations are too big. Use fewer keyframes, export and upload again. The Serial Monitor at 115200 says by how much. |
 | Upload stops with `value of ... too large for field of 2 bytes` | The same: the animations are far too big. |
 | It ignores the animations you exported | Both exported files must be next to the `.ino` (step 8). Then upload again. |
