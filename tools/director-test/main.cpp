@@ -126,7 +126,7 @@ static std::vector<int> starts(const Run &run)
 
 int main()
 {
-    // the settings in PizzaConfig.h as shipped: rest 0, greeting 1, sign-off 2, the rest bits
+    // the settings in PizzaConfig.h as shipped: rest 0, greeting 1, sign-off 2, the rest extras
     Settings standard = {0, 1, 2, 30000, 4000, 1000, 4000, 6, 20000};
     std::vector<unsigned long> eight = {8000, 3000, 3000, 5000, 5000, 5000, 5000, 5000};
 
@@ -143,10 +143,10 @@ int main()
         check(s.size() >= 5 && s[0] == 0 && visit.events[0].loop && visit.events[0].atMs >= 30000 && visit.events[0].atMs < 30010,
               "warm-up over at 30 s: the rest loop starts, looping");
         check(s.size() >= 2 && s[1] == 1 && visit.events[1].atMs >= 40000 && visit.events[1].atMs < 40010, "arrival at 40 s: the greeting, at once");
-        bool bitsOnly = true, distinct = true, gapsOk = true;
+        bool extrasOnly = true, distinct = true, gapsOk = true;
         for (size_t i = 2; i + 2 < s.size(); i++)
         {
-            bitsOnly = bitsOnly && s[i] >= 3 && s[i] <= 7;
+            extrasOnly = extrasOnly && s[i] >= 3 && s[i] <= 7;
             for (size_t j = 2; j < i; j++)
             {
                 distinct = distinct && s[i] != s[j];
@@ -154,8 +154,8 @@ int main()
             long gap = visit.events[i].sincePrevEndMs;
             gapsOk = gapsOk && gap >= 1000 && gap <= 4004;
         }
-        check(s.size() >= 6 && bitsOnly, "while they stay: bits, and only bits");
-        check(distinct, "no bit twice in the visit (five bits to deal, at most five played)");
+        check(s.size() >= 6 && extrasOnly, "while they stay: extras, and only extras");
+        check(distinct, "no extra twice in the visit (five extras to deal, at most five played)");
         check(gapsOk, "every pause between animations is 1 to 4 s");
         check(s.size() >= 2 && s[s.size() - 2] == 2 && s.back() == 0 && visit.events.back().loop, "after they go: the sign-off, then the rest loop");
         check(visit.events[visit.events.size() - 2].atMs >= 69000, "the sign-off waits out the 4 s linger after the PIR drops at 65 s");
@@ -174,14 +174,14 @@ int main()
         Run run = simulate(standard, eight, 600000, [](unsigned long) { return true; });
         std::vector<int> s = starts(run);
         bool breathers = true, repeats = false, decks = true;
-        int bitsInVisit = 0, visits = 0;
+        int extrasInVisit = 0, visits = 0;
         std::vector<int> dealt;
         for (size_t i = 0; i < run.events.size(); i++)
         {
             const Event &e = run.events[i];
             if (e.index >= 3)
             {
-                bitsInVisit++;
+                extrasInVisit++;
                 if (!dealt.empty() && dealt.back() == e.index)
                 {
                     repeats = true;
@@ -190,8 +190,8 @@ int main()
             }
             if (e.index == 2)
             {
-                breathers = breathers && bitsInVisit == 6;
-                bitsInVisit = 0;
+                breathers = breathers && extrasInVisit == 6;
+                extrasInVisit = 0;
                 visits++;
             }
             // a greeting that follows a sign-off must come at least the breather later
@@ -207,11 +207,11 @@ int main()
             {
                 seen |= 1 << dealt[k];
             }
-            decks = decks && seen == 0xF8; // bits 3..7, each once
+            decks = decks && seen == 0xF8; // extras 3..7, each once
         }
-        check(visits >= 5 && breathers, "stuck PIR: sign-off after every 6 bits, then at least 20 s of rest");
-        check(!repeats, "stuck PIR: never the same bit twice running");
-        check(dealt.size() >= 30 && decks, "stuck PIR: every bit comes up before any comes round again");
+        check(visits >= 5 && breathers, "stuck PIR: sign-off after every 6 extras, then at least 20 s of rest");
+        check(!repeats, "stuck PIR: never the same extra twice running");
+        check(dealt.size() >= 30 && decks, "stuck PIR: every extra comes up before any comes round again");
         check(noneCutShort(run), "stuck PIR: nothing was cut short");
     }
 
@@ -266,17 +266,17 @@ int main()
         check(starts(alone).empty(), "one long animation, shipped settings: nobody there, nothing plays");
     }
 
-    // ---- the planned export of four: rest, greeting, sign-off, one bit ----
+    // ---- the planned export of four: rest, greeting, sign-off, one extra ----
     {
         Run run = simulate(standard, {8000, 3000, 3000, 5000}, 120000, [](unsigned long t) { return t >= 40000 && t < 65000; });
         std::vector<int> s = starts(run);
-        bool bits = s.size() >= 6;
+        bool extras = s.size() >= 6;
         for (size_t i = 2; i + 2 < s.size(); i++)
         {
-            bits = bits && s[i] == 3;
+            extras = extras && s[i] == 3;
         }
-        check(bits && s[0] == 0 && s[1] == 1 && s[s.size() - 2] == 2 && s.back() == 0 && noneCutShort(run),
-              "four animations, shipped settings: rest, greeting, the bit while they stay, sign-off, rest");
+        check(extras && s[0] == 0 && s[1] == 1 && s[s.size() - 2] == 2 && s.back() == 0 && noneCutShort(run),
+              "four animations, shipped settings: rest, greeting, the extra while they stay, sign-off, rest");
     }
 
     // ---- parts named in the config that the export does not have ----

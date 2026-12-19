@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pizza quick reference</title>
 <style>
-/* Where production stands on the left, what you need to look up on the right.
-   One knob: --primary. No outside files: it has to work from a folder too. */
+/* The wiring in the middle, what you need to look up on either side. One knob: --primary. */
 :root {
   color-scheme: dark;
   --background: 240 10% 3.9%;
@@ -37,139 +36,111 @@ b { font-weight: 600; color: hsl(var(--foreground)); }
 code { font: .8125rem var(--mono); color: hsl(var(--foreground)); overflow-wrap: anywhere; }
 .eyebrow { font: 500 .6875rem/1.4 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
 
-.shell { height: 100dvh; display: grid; grid-template-columns: clamp(300px, 29vw, 440px) minmax(0, 1fr); overflow: hidden; }
-
-.state { min-height: 0; overflow-y: auto; padding: 32px 28px 24px; display: flex; flex-direction: column; gap: 30px; border-right: 1px solid hsl(var(--border) / .6); }
-.state h1 { font: 400 clamp(2.3rem, 3.5vw, 3.3rem)/1.04 var(--display); color: hsl(var(--primary)); margin-top: 12px; text-wrap: balance; }
-.track li { position: relative; display: grid; grid-template-columns: 18px 1fr; gap: 14px; padding-bottom: 20px; color: hsl(var(--muted-foreground)); }
-.track li:last-child { padding-bottom: 0; }
-.track li::before { content: ""; width: 14px; height: 14px; margin: 4px 2px 0; border-radius: 50%; border: 2px solid hsl(var(--muted-foreground) / .5); }
-.track li:not(:last-child)::after { content: ""; position: absolute; left: 8px; top: 22px; bottom: 0; width: 2px; background: hsl(var(--border)); }
-.track li.done::before { background: hsl(var(--good)); border-color: hsl(var(--good)); }
-.track li.done::after { background: hsl(var(--good) / .5); }
-.track li.now::before { border-color: hsl(var(--primary)); box-shadow: 0 0 0 4px hsl(var(--primary) / .18); }
-.track b { display: block; font-size: 1.0625rem; }
-.track li:not(.done):not(.now) b { color: hsl(var(--muted-foreground)); }
-.track span { font-size: .875rem; }
-.get { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+.shell { height: 100dvh; display: grid; grid-template-columns: clamp(270px, 23vw, 370px) minmax(0, 1fr) clamp(300px, 26vw, 420px); overflow: hidden; }
+.side { min-height: 0; overflow-y: auto; padding: 28px 24px; display: flex; flex-direction: column; gap: 28px; }
+.side.left { border-right: 1px solid hsl(var(--border) / .6); }
+.side.right { border-left: 1px solid hsl(var(--border) / .6); }
+h1 { font: 400 clamp(2.3rem, 3.4vw, 3.2rem)/1.04 var(--display); color: hsl(var(--primary)); text-wrap: balance; }
+section { display: flex; flex-direction: column; gap: 12px; }
+section p, section li, section dd { color: hsl(var(--muted-foreground)); }
+.get { margin-top: auto; gap: 10px; }
 .get a { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 18px; border-radius: 10px; font-weight: 600; text-decoration: none; color: hsl(240 10% 4%); background: hsl(var(--primary)); }
 .get a:hover { background: hsl(var(--primary) / .88); }
-.get p { font: 400 .75rem/1.5 var(--mono); color: hsl(var(--muted-foreground)); }
-
-.look { min-height: 0; overflow-y: auto; padding: 18px; display: grid; gap: 14px; grid-template-columns: repeat(6, minmax(0, 1fr)); align-content: stretch; }
-.card { grid-column: span 2; padding: 18px; display: flex; flex-direction: column; gap: 12px; background: hsl(var(--card) / .8); border: 1px solid hsl(var(--border) / .7); border-radius: 12px; }
-.card.wide { grid-column: span 3; }
-.card p, .card li, .card dd { color: hsl(var(--muted-foreground)); }
+.get p { font: 400 .75rem/1.5 var(--mono); }
 .steps { counter-reset: s; display: flex; flex-direction: column; gap: 8px; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 16px 1fr; gap: 8px; }
 .steps li::before { content: counter(s); font: 500 .8125rem/1.75 var(--mono); color: hsl(var(--primary)); }
-dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; }
-dl.even { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); row-gap: 10px; }
-dt { color: hsl(var(--foreground)); }
-dt.pin { font: 500 .9375rem/1.5 var(--mono); color: hsl(var(--primary)); }
-.big { font: 400 2.5rem/1 var(--display); color: hsl(var(--foreground)); }
+dl { display: grid; gap: 2px; }
+dt { font-weight: 600; }
+dd + dt { margin-top: 8px; }
+.wiring { min-height: 0; min-width: 0; padding: 20px; display: flex; }
+.wiring img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 
-@media (max-width: 1180px) and (min-width: 861px) {
-  .card, .card.wide { grid-column: span 3; }
-  .card:nth-child(3), .card.wide { grid-column: span 6; }
+@media (max-width: 1100px) and (min-width: 861px) {
+  .shell { height: auto; min-height: 100dvh; overflow: visible; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .wiring { grid-column: 1 / -1; order: -1; height: 72dvh; border-bottom: 1px solid hsl(var(--border) / .6); }
+  .side { overflow: visible; }
+  .side.right { border-left: 0; }
 }
 @media (max-width: 860px) {
-  .shell { display: block; height: auto; overflow: visible; }
-  .state { border-right: 0; overflow: visible; padding: 26px 18px 8px; gap: 24px; }
-  .look { display: flex; flex-direction: column; overflow: visible; padding: 16px; }
+  .shell { display: flex; flex-direction: column; height: auto; overflow: visible; }
+  .side { overflow: visible; padding: 26px 18px; }
+  .side.left, .side.right { border: 0; }
+  .side.right { padding-top: 10px; }
+  .wiring { padding: 0; }
+  .wiring img { height: auto; }
 }
 </style>
 </head>
 <body>
 <div class="shell">
 
-  <!-- To move production on: change the headline, and the done / now classes below. -->
-  <section class="state" aria-label="Where production stands">
-    <header>
-      <div class="eyebrow">animatronic pizza</div>
-      <h1>Ready for its animations.</h1>
-    </header>
-    <ol class="track">
-      <li class="done"><div><b>Pizza assembled</b><span>Five servos, one motion sensor, one Mega</span></div></li>
-      <li class="done"><div><b>Firmware ready</b><span>Tested in an emulator, not yet on the Mega</span></div></li>
-      <li class="now"><div><b>Load the animations</b><span>One or four, no settings to change</span></div></li>
-      <li><div><b>Test the motion sensor</b><span>With the real animations on it</span></div></li>
-      <li><div><b>In the shop</b><span>Plugged in and left alone</span></div></li>
-    </ol>
-    <div class="get">
+  <div class="side left">
+    <h1>Animatronic pizza</h1>
+
+    <section>
+      <h2 class="eyebrow">every day</h2>
+      <ol class="steps">
+        <li><span><b>Plug it in.</b> Servos go to their start position.</span></li>
+        <li><span><b>Wait 30 seconds.</b> The motion sensor is settling.</span></li>
+        <li><span><b>Walk up.</b> It plays while someone is there.</span></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2 class="eyebrow">if something is wrong</h2>
+      <dl>
+        <dt>Acting up</dt><dd>Unplug it, wait a few seconds, plug it back in.</dd>
+        <dt>Nothing happens</dt><dd>Give it the 30 seconds. Then check the sensor's knobs: TIME at minimum, LUX at daylight.</dd>
+        <dt>It never stops</dt><dd>The sensor sees heat, a fan or sunlight. Turn SENS down.</dd>
+        <dt>Mega's light blinks fast, nothing moves</dt><dd>Animations are too big. Fewer keyframes, export again.</dd>
+      </dl>
+    </section>
+
+    <section class="get">
       <a href="pizza-handoff.zip" target="_blank" rel="noopener" download>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
         Download the firmware
       </a>
-      <p>19 December 2026, build <!--BUILD-->463e70f<!--/BUILD-->. Full guide in its README.</p>
-    </div>
-  </section>
-
-  <main class="look">
-    <section class="card">
-      <h2 class="eyebrow">every day</h2>
-      <ol class="steps">
-        <li><span><b>Plug it in.</b> Servos go to their start position.</span></li>
-        <li><span><b>Wait 30 seconds.</b> The sensor is settling and gets ignored.</span></li>
-        <li><span><b>Walk up.</b> It plays while someone is there.</span></li>
-      </ol>
-      <p>Acting up? Unplug it, wait a few seconds, plug it back in. Keep fingers clear while it has power.</p>
+      <p>Build <!--BUILD-->local<!--/BUILD-->. Full guide in its README.</p>
     </section>
+  </div>
 
-    <section class="card">
-      <h2 class="eyebrow">what plays</h2>
-      <dl>
-        <dt>One</dt><dd>Still until someone arrives. Plays, then again while they stay.</dd>
-        <dt>Four</dt><dd>Export in this order: <b>rest</b>, <b>greeting</b>, <b>sign-off</b>, <b>bit</b>.</dd>
-      </dl>
-      <p>Rest loops when nobody is there. The bit repeats while they stay. After seven plays in a row it takes a 20 second break.</p>
-    </section>
+  <main class="wiring">
+    <img src="wiring.svg" alt="Wiring: the motion sensor reaches pin D2 through a 10k and 4.7k divider. Five servos take their signals from D5 to D9 (eye left/right, eye up/down, blink, brow, wave) and their power from a 7.5 volt supply through a fuse block. All grounds are joined.">
+  </main>
 
-    <section class="card">
-      <h2 class="eyebrow">room for animations</h2>
-      <div class="big">62 KB</div>
-      <p>About <b>2.5 minutes</b> in total with all five servos keyed twice a second. Calmer movement runs longer: keyframes use the space, not seconds.</p>
-      <p>The Arduino IDE's percentage does not show this limit.</p>
-    </section>
-
-    <section class="card wide">
+  <div class="side right">
+    <section>
       <h2 class="eyebrow">loading animations</h2>
       <ol class="steps">
         <li><span>In Bottango, start and end every animation on the <b>same pose</b>.</span></li>
         <li><span>Export as code, with "play on start" unticked.</span></li>
-        <li><span>Put both <code>GeneratedCodeAnimations</code> files next to the <code>.ino</code>.</span></li>
-        <li><span>In <code>BottangoArduinoModules.h</code>, remove the <code>//</code> before <code>#define USE_CODE_COMMAND_STREAM</code>.</span></li>
+        <li><span>Put the two <code>GeneratedCodeAnimations</code> files next to the <code>.ino</code>.</span></li>
         <li><span>Upload to <b>Arduino Mega or Mega 2560</b>.</span></li>
       </ol>
     </section>
 
-    <section class="card wide">
-      <h2 class="eyebrow">if something is wrong</h2>
-      <dl class="even">
-        <dt>Nothing happens</dt><dd>Wait out the 30 seconds. Then the sensor's knobs: TIME to minimum, LUX to daylight.</dd>
-        <dt>It never stops</dt><dd>The sensor sees heat, a fan or sunlight. Turn SENS down.</dd>
-        <dt>Mega's light blinks fast, nothing moves</dt><dd>Animations are too big. Fewer keyframes, export again.</dd>
-        <dt>Servos twitch</dt><dd>Servo supply, sensor and Mega must share a ground.</dd>
-      </dl>
+    <section>
+      <h2 class="eyebrow">with one animation</h2>
+      <p>Still until someone arrives. Plays, then again while they stay.</p>
     </section>
 
-    <section class="card wide">
-      <h2 class="eyebrow">pins</h2>
-      <dl>
-        <dt class="pin">2</dt><dd>Motion sensor, through its divider</dd>
-        <dt class="pin">5 to 9</dt><dd>Servo signals (suggested, set in Bottango)</dd>
-        <dt class="pin">0, 1, 13</dt><dd>Leave free: USB and the Mega's own light</dd>
-      </dl>
+    <section>
+      <h2 class="eyebrow">with four, in this order</h2>
+      <ol class="steps">
+        <li><span><b>Rest.</b> Loops when nobody is there.</span></li>
+        <li><span><b>Greeting.</b> Someone arrives.</span></li>
+        <li><span><b>Sign-off.</b> They leave.</span></li>
+        <li><span><b>Extra.</b> A short routine for people who stay after the greeting.</span></li>
+      </ol>
     </section>
 
-    <section class="card wide">
-      <h2 class="eyebrow">never</h2>
-      <dl class="even">
-        <dt>12V into a Mega pin</dt><dd>It kills the pin. Meter the sensor's output first.</dd>
-        <dt>Servos on the Mega's 5V</dt><dd>They run from their own supply.</dd>
-      </dl>
+    <section>
+      <h2 class="eyebrow">room for animations</h2>
+      <p><b>62 KB in total.</b> About 2.5 minutes with all five servos keyed twice a second, longer if the movement is calmer.</p>
     </section>
-  </main>
+  </div>
 </div>
 </body>
 </html>

@@ -40,15 +40,9 @@ and a USB cable.
 7. In Bottango, export the animations as code. Leave "play on start" unticked.
 8. Copy the two files it makes, `GeneratedCodeAnimations.h` and `GeneratedCodeAnimations.cpp`,
    into the `BottangoArduinoDriver` folder, next to the `.ino`.
-9. Open `BottangoArduinoModules.h` and remove the first `//` from this line:
+9. Click **Upload** again. It finds the files and runs on its own.
 
-   ```
-   // #define USE_CODE_COMMAND_STREAM
-   ```
-
-10. Click **Upload** again. It now runs on its own.
-
-To animate from Bottango again later, put the `//` back and upload.
+To animate from Bottango again later, move those two files out of the folder and upload.
 
 ### One animation or four
 
@@ -57,8 +51,8 @@ Both work, with nothing to change.
 | Exported | What happens |
 |---|---|
 | **One** | Still until someone arrives, then it plays. It plays again while they stay. |
-| **Four** | In this order: a **rest** loop for when nobody is there, a **greeting**, a **sign-off** for when they leave, and a **bit** that plays while they stay. |
-| **More** | The first three as above. All the rest are bits, shuffled. |
+| **Four** | In this order: a **rest** loop for when nobody is there, a **greeting**, a **sign-off** for when they leave, and an **extra**, a short routine for people who stay after the greeting. |
+| **More** | The first three as above. All the rest are extras, shuffled. |
 
 The order is the order in the exported file. If the wrong one plays at the wrong time, change
 the three `PIZZA_ANIM_` numbers in `PizzaConfig.h`. The first animation is 0.
@@ -82,7 +76,7 @@ uses" percentage the Arduino IDE prints: animations run out of room long before 
 | It never stops | The sensor is seeing something (heat, a fan, sunlight) or is wired wrongly. Turn SENS down. |
 | The small light on the Mega blinks fast and nothing moves | The animations are too big. Use fewer keyframes, export and upload again. The Serial Monitor at 115200 says by how much. |
 | Upload stops with `value of ... too large for field of 2 bytes` | The same: the animations are far too big. |
-| Upload stops with `GeneratedCodeAnimations.h: No such file` | The two exported files are not next to the `.ino` (step 8). |
+| It ignores the animations you exported | Both exported files must be next to the `.ino` (step 8). Then upload again. |
 | Servos twitch or ignore it | Check that the servo supply, the sensor and the Mega share a ground. |
 
 ---
@@ -91,26 +85,18 @@ The rest is for whoever works on the wiring or the code.
 
 ## Wiring
 
-| Pins | Used by |
-|---|---|
-| 0, 1 | USB serial, used by Bottango at 115200 baud |
-| 2 | motion sensor output, through the divider below (`PIZZA_PIR_PIN`) |
-| 5 to 9 | the five servo signals (suggested: each servo's pin is set in Bottango) |
-| 13 | the built-in light. Do not put a servo here. |
+As built, for reference.
 
-Servo power comes from the conditioned supply, **never from the Mega's 5V pin**. The servo
-supply ground, the sensor ground and a Mega GND pin must all be tied together.
+![wiring](docs/wiring.svg)
+
+Servo power comes from its own supply, never from the Mega's 5V pin. All the grounds are joined.
 
 ### The motion sensor
 
-It runs on 12V. **Before wiring it to the Mega, meter its output** against ground, idle and
-triggered. 12V straight into a Mega pin destroys it.
-
-- It drives 12V on motion: 10k from the output to the pin, 4.7k from the pin to ground
-  (3.8V at 12V, 4.5V at 14V; the Mega reads high above 3.0V). Leave `PIZZA_PIR_INPUT` as
-  `INPUT` and `PIZZA_PIR_ACTIVE` as `HIGH`.
-- It is a relay contact or open collector that connects to ground on motion: wire it straight
-  to the pin, no divider, and set `INPUT_PULLUP` and `LOW`.
+It runs on 12V, and its output reaches pin 2 through a divider: 10k from the output to the pin,
+4.7k from the pin to ground, which brings 12V down to about 3.8V. If it is ever replaced with
+one that switches to ground instead, wire that straight to the pin and set `PIZZA_PIR_INPUT` to
+`INPUT_PULLUP` and `PIZZA_PIR_ACTIVE` to `LOW`. 12V straight into a Mega pin destroys it.
 
 ## How it decides what to play
 
@@ -120,16 +106,16 @@ A motion sensor can only say "someone moved lately", so the show is built on how
 |---|---|
 | nobody there | the rest loop, or nothing if there is none |
 | someone arrives | the greeting, once |
-| still there when an animation ends | a pause of 1 to 4 s, then a bit (or the greeting again, if there are no bits) |
+| still there when an animation ends | a pause of 1 to 4 s, then an extra (or the greeting again, if there are no extras) |
 | gone when an animation ends | the sign-off, if there is one, then back to rest |
 
-- A greeting, bit or sign-off is never cut short. Only the rest loop is interrupted, so keep
+- A greeting, extra or sign-off is never cut short. Only the rest loop is interrupted, so keep
   it close to the common pose.
-- Bits are dealt like a shuffled deck: every one comes up before any repeats.
+- Extras are dealt like a shuffled deck: every one comes up before any repeats.
 - After the greeting and 6 more animations in one visit, it signs off and rests for 20 s
   whoever is watching. That lets the servos cool, and stops a sensor stuck on from running
   the show for ever. With one long animation that is seven plays in a row: lower
-  `PIZZA_BITS_BEFORE_BREATHER` if the servos get hot.
+  `PIZZA_EXTRAS_BEFORE_BREATHER` if the servos get hot.
 - Someone counts as still there for 4 s after the sensor last saw them.
 
 These rules replace the play on start, idle and pin trigger settings in Bottango's export dialog.
@@ -143,14 +129,13 @@ All in `BottangoArduinoDriver/PizzaConfig.h`, each explained beside it.
 | `PIZZA_PIR_PIN`, `PIZZA_PIR_INPUT`, `PIZZA_PIR_ACTIVE` | where the sensor is and how to read it |
 | `PIZZA_ANIM_REST`, `_GREETING`, `_SIGNOFF` | which animation plays which part, -1 for none |
 | `PIZZA_PIR_WARMUP_MS`, `PIZZA_LINGER_MS`, `PIZZA_GAP_MIN_MS`, `PIZZA_GAP_MAX_MS` | timing |
-| `PIZZA_BITS_BEFORE_BREATHER`, `PIZZA_BREATHER_MS` | the forced rest |
+| `PIZZA_EXTRAS_BEFORE_BREATHER`, `PIZZA_BREATHER_MS` | the forced rest |
 | `PIZZA_DIRECTOR` | comment it out to use Bottango's own playback settings instead |
 
 ## The code
 
 The firmware is Bottango's Arduino driver 0.8.0e1 with a few files added (`Pizza*`) and a few
-lines changed, each marked `PIZZA`, in the `.ino`, `BottangoArduinoCallbacks.cpp` and
-`BottangoArduinoConfig.h`.
+lines changed, each marked `PIZZA`, in the `.ino` and the three `BottangoArduino` files next to it.
 
 | File | What it is |
 |---|---|

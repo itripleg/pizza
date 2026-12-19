@@ -89,7 +89,7 @@ namespace PizzaShow
             settings.lingerMs = PIZZA_LINGER_MS;
             settings.gapMinMs = PIZZA_GAP_MIN_MS;
             settings.gapMaxMs = PIZZA_GAP_MAX_MS;
-            settings.bitsBeforeBreather = PIZZA_BITS_BEFORE_BREATHER;
+            settings.extrasBeforeBreather = PIZZA_EXTRAS_BEFORE_BREATHER;
             settings.breatherMs = PIZZA_BREATHER_MS;
             PizzaDirector::begin(settings, GeneratedCodeAnimations::getAnimationCount(), millis());
         }

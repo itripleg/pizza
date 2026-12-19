@@ -29,7 +29,10 @@
 // selecting nothing is USB control
 // otherwise select one of the below:
 
-// #define USE_CODE_COMMAND_STREAM                             // uncomment this line to drive animations from exported code instead of live control
+// PIZZA: switches itself on when the exported animations are in this folder
+#if __has_include("GeneratedCodeAnimations.h")
+#define USE_CODE_COMMAND_STREAM                             // drive animations from exported code instead of live control
+#endif
 // #define USE_SD_CARD_COMMAND_STREAM                       // uncomment this line to drive animations from files on an SD card instead of live control (Note, Arduino Uno / Nano / mega not supported)
 
 
