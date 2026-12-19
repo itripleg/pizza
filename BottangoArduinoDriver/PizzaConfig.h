@@ -4,10 +4,10 @@
 // Everything the pizza adds on top of the stock Bottango driver is switched here.
 
 // !! DEBUG DISPLAY !!
-// The 480x320 parallel TFT shield (Bodmer's TFT_HX8357 library). Dev only.
-// Comment this line out for the final build: the display code, its fonts and the
-// library all drop out of the sketch, and the library no longer has to be installed.
-#define PIZZA_DEBUG_DISPLAY
+// The 480x320 parallel TFT shield (Bodmer's TFT_HX8357 library). For the bench only.
+// Off in the finished pizza. Uncomment this line to turn it on: the library then has to be
+// installed, and its fonts take about 14 KB of the room the animations have.
+// #define PIZZA_DEBUG_DISPLAY
 
 // !! PIR !!
 // The pin the PIR's output lands on (after the divider), and how to read it.
@@ -32,6 +32,9 @@
 
 // Which exported animation plays which part, by its index in the export (the first is 0).
 // -1 means the pizza has no such part. Every animation not named here is a bit.
+// These fit an export of four: rest, greeting, sign-off, bit. With fewer, the missing parts
+// are skipped. With only one, that one is the greeting, whatever index the others have: it
+// plays when someone arrives, again while they stay, and the pizza sits still otherwise.
 #define PIZZA_ANIM_REST 0     // loops while nobody is there. -1: sit still
 #define PIZZA_ANIM_GREETING 1 // plays once when someone arrives
 #define PIZZA_ANIM_SIGNOFF 2  // plays once when they have gone

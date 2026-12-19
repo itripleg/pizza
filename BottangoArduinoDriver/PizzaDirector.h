@@ -37,6 +37,8 @@ namespace PizzaDirector
         bool loop;
     };
 
+    // With a single animation exported, that animation is the greeting and there is no rest
+    // loop or sign-off, unless settings.greeting is -1.
     void begin(const Settings &settings, uint8_t animationCount, unsigned long nowMs);
 
     // every loop. playing: is any animation running right now.

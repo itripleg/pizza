@@ -229,7 +229,8 @@ const char SD_AUDIO_FORMAT[] PROGMEM = ".wav";              // file format name 
 // ---------------------------------- //
 
 // extra logging
-#define EXPORTED_ANIM_LOGGING                               // extra logging of status of exported animation playback
+// PIZZA: off. It prints every keyframe over serial as it plays, which holds up the servos.
+// #define EXPORTED_ANIM_LOGGING                            // extra logging of status of exported animation playback
 // #define RELAY_LOGGING                                    // extra logging of relay status
 #define RELAY_COMMS_LOGGING                              // extra logging of relay comms state machines (RS485, etc)
 // #define RELAY_COMMS_LOGGING_DEBUG                       // extra verbose relay comms logging (payloads, state traces)

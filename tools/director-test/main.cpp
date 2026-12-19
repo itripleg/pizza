@@ -126,7 +126,7 @@ static std::vector<int> starts(const Run &run)
 
 int main()
 {
-    // the settings in PizzaConfig.h as shipped: rest 0, greeting 1, sign-off 2, bits 3..7
+    // the settings in PizzaConfig.h as shipped: rest 0, greeting 1, sign-off 2, the rest bits
     Settings standard = {0, 1, 2, 30000, 4000, 1000, 4000, 6, 20000};
     std::vector<unsigned long> eight = {8000, 3000, 3000, 5000, 5000, 5000, 5000, 5000};
 
@@ -248,6 +248,35 @@ int main()
         check(run.events.size() >= 3 && run.events[0].kind == Order::STOP && allZero && s.size() >= 3 && run.events.back().kind == Order::STOP,
               "one animation only: it replays while they stay, and stops when they go");
         check(noneCutShort(run), "one animation only: nothing was cut short");
+    }
+
+    // ---- the same, with the config as shipped: no setting to change for one animation ----
+    {
+        Run run = simulate(standard, {90000}, 400000, [](unsigned long t) { return t >= 40000 && t < 150000; });
+        std::vector<int> s = starts(run);
+        bool onceEach = true;
+        for (const Event &e : run.events)
+        {
+            onceEach = onceEach && !(e.kind == Order::START && (e.index != 0 || e.loop));
+        }
+        check(s.size() == 2 && onceEach && run.events[0].kind == Order::STOP && run.events[1].atMs >= 40000 && run.events[1].atMs < 40010,
+              "one long animation, shipped settings: still until someone arrives, then it plays");
+        check(run.events.back().kind == Order::STOP && noneCutShort(run), "one long animation, shipped settings: it finishes after they go, then still");
+        Run alone = simulate(standard, {90000}, 600000, [](unsigned long) { return false; });
+        check(starts(alone).empty(), "one long animation, shipped settings: nobody there, nothing plays");
+    }
+
+    // ---- the planned export of four: rest, greeting, sign-off, one bit ----
+    {
+        Run run = simulate(standard, {8000, 3000, 3000, 5000}, 120000, [](unsigned long t) { return t >= 40000 && t < 65000; });
+        std::vector<int> s = starts(run);
+        bool bits = s.size() >= 6;
+        for (size_t i = 2; i + 2 < s.size(); i++)
+        {
+            bits = bits && s[i] == 3;
+        }
+        check(bits && s[0] == 0 && s[1] == 1 && s[s.size() - 2] == 2 && s.back() == 0 && noneCutShort(run),
+              "four animations, shipped settings: rest, greeting, the bit while they stay, sign-off, rest");
     }
 
     // ---- parts named in the config that the export does not have ----

@@ -13,8 +13,47 @@
 #include "src/ExportedAnimationPlaybackControl.h"
 #endif
 
+#if defined(USE_CODE_COMMAND_STREAM) && defined(__AVR_ATmega2560__)
+#define PIZZA_CHECK_SIZE
+#include <avr/pgmspace.h>
+// from the linker: the first address after all the constant data (animations included)
+extern "C" const char __ctors_start[];
+#endif
+
 namespace PizzaShow
 {
+#ifdef PIZZA_CHECK_SIZE
+    namespace
+    {
+        // The driver reads animations with 16 bit addresses, so all constant data has to sit
+        // in the first 64 KB of flash. A little over, and the sketch still compiles and
+        // uploads, but the driver reads garbage, servo setup included. So stop before it
+        // moves anything.
+        void haltIfAnimationsTooBig()
+        {
+            const uint32_t end = pgm_get_far_address(__ctors_start);
+            if (end <= 0x10000UL)
+            {
+                return;
+            }
+            // plain strings, not F(): those could be past the limit themselves
+            Serial.begin(BAUD_RATE);
+            pinMode(LED_BUILTIN, OUTPUT);
+            while (true)
+            {
+                Serial.print("Animations too big by ");
+                Serial.print(end - 0x10000UL);
+                Serial.println(" bytes. Use fewer keyframes and export again.");
+                for (uint8_t i = 0; i < 20; i++)
+                {
+                    digitalWrite(LED_BUILTIN, i & 1 ? LOW : HIGH);
+                    delay(100);
+                }
+            }
+        }
+    } // namespace
+#endif
+
 #ifdef PIZZA_DIRECTING
     namespace
     {
@@ -60,6 +99,9 @@ namespace PizzaShow
 
     void begin()
     {
+#ifdef PIZZA_CHECK_SIZE
+        haltIfAnimationsTooBig();
+#endif
 #ifdef PIZZA_PIR_PIN
         pinMode(PIZZA_PIR_PIN, PIZZA_PIR_INPUT);
 #endif

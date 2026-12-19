@@ -176,6 +176,14 @@ namespace PizzaDirector
         {
             settings.gapMaxMs = settings.gapMinMs;
         }
+        // A lone animation has index 0, which the config normally names as the rest loop.
+        // Left at that it would loop for ever and the PIR would do nothing.
+        if (count == 1 && settings.greeting >= 0)
+        {
+            settings.greeting = 0;
+            settings.rest = -1;
+            settings.signoff = -1;
+        }
 
         bagSize = 0;
         for (uint8_t i = 0; i < count && bagSize < MAX_BITS; i++)

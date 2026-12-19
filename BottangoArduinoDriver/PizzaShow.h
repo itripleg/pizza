@@ -6,7 +6,8 @@
 // driver, and tells the debug display. Does nothing under live control from the app.
 namespace PizzaShow
 {
-    // once, before the driver starts
+    // once, before the driver starts. Does not return if the exported animations are too big
+    // for the Mega to read: it blinks the built-in LED and says so over serial instead.
     void begin();
 
     // every loop, before the driver moves anything (from Callbacks::onEarlyLoop)
