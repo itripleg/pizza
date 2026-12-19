@@ -4,6 +4,9 @@ An Arduino Mega 2560 moves five servos, and a motion sensor (PIR) tells it when 
 there. The movements are made in the [Bottango](https://www.bottango.com/) app, then stored
 on the Mega so the pizza runs without a computer.
 
+The zip includes **Start here.html**. Open it in a browser for a visual guide, the wiring, and a
+settings page that makes you an adjusted copy of this firmware with no code to edit. It works offline.
+
 ## Quick start
 
 ### Everyday use
@@ -122,7 +125,7 @@ These rules replace the play on start, idle and pin trigger settings in Bottango
 
 ## Settings
 
-All in `BottangoArduinoDriver/PizzaConfig.h`, each explained beside it.
+The easy way is the Settings tab of `Start here.html`. By hand, they are all in `BottangoArduinoDriver/PizzaConfig.h`, each explained beside it.
 
 | Setting | What it does |
 |---|---|
