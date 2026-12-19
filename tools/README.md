@@ -10,4 +10,4 @@ The old PCA9685 demo sketch is in `pir_display/`, kept until the new wiring is p
 `site/` is the dashboard: quick start, reference, and settings that make an adjusted firmware zip
 in the browser. `build-site.mjs` packs it into one file and into `pizza-handoff.zip`, and
 `publish-site.sh` puts both on the haven. A haven sandboxes its pages and blocks files a page makes
-itself, so there the settings can only be copied. Opened from the zip, everything works.
+itself, so there the settings are copied as code instead of downloaded.
