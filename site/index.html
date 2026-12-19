@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pizza quick reference</title>
+<title>Animatronic pizza</title>
 <style>
-/* The wiring in the middle, what you need to look up on either side. One knob: --primary. */
+/* Three tabs: use it, look it up, change it. One knob: --primary.
+   tools/build-site.mjs fills in the double-brace names and makes this one self-contained file. */
 :root {
   color-scheme: dark;
   --background: 240 10% 3.9%;
   --card: 240 10% 7.8%;
-  --border: 240 10% 14%;
+  --border: 240 8% 16%;
   --foreground: 0 0% 98%;
-  --muted-foreground: 217.9 10.6% 64.9%;
+  --muted-foreground: 220 9% 66%;
   --primary: 39 100% 50%;
-  --good: 142 62% 52%;             /* semantics: fixed, never themed */
   --sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
   --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
@@ -23,124 +23,438 @@
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: hsl(var(--primary) / .3); border: 3px solid transparent; background-clip: content-box; border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / .55); border: 3px solid transparent; background-clip: content-box; }
-body {
-  margin: 0; color: hsl(var(--foreground));
-  background: radial-gradient(ellipse at 20% 20%, hsl(var(--primary) / .07), transparent 55%) hsl(var(--background));
-  font: 400 .9375rem/1.5 var(--sans); -webkit-font-smoothing: antialiased;
-}
-:focus-visible { outline: 2px solid hsl(var(--primary) / .5); outline-offset: 2px; }
-h1, h2, p, ol, ul, dl, dd { margin: 0; padding: 0; }
-ol, ul { list-style: none; }
-b { font-weight: 600; color: hsl(var(--foreground)); }
-code { font: .8125rem var(--mono); color: hsl(var(--foreground)); overflow-wrap: anywhere; }
-.eyebrow { font: 500 .6875rem/1.4 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+body { margin: 0; color: hsl(var(--foreground)); background: hsl(var(--background)); font: 400 1rem/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid hsl(var(--primary) / .6); outline-offset: 3px; }
+h1, h2, h3, p, ol, dl, dd { margin: 0; padding: 0; }
+ol { list-style: none; }
+button, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+h2 { font: 400 1.5rem/1.2 var(--display); }
+h3 { font-size: 1rem; font-weight: 600; }
+.soft { color: hsl(var(--muted-foreground)); }
+code { font: .875em var(--mono); }
 
-.shell { height: 100dvh; display: grid; grid-template-columns: clamp(270px, 23vw, 370px) minmax(0, 1fr) clamp(300px, 26vw, 420px); overflow: hidden; }
-.side { min-height: 0; overflow-y: auto; padding: 28px 24px; display: flex; flex-direction: column; gap: 28px; }
-.side.left { border-right: 1px solid hsl(var(--border) / .6); }
-.side.right { border-left: 1px solid hsl(var(--border) / .6); }
-h1 { font: 400 clamp(2.3rem, 3.4vw, 3.2rem)/1.04 var(--display); color: hsl(var(--primary)); text-wrap: balance; }
-section { display: flex; flex-direction: column; gap: 12px; }
-section p, section li, section dd { color: hsl(var(--muted-foreground)); }
-.get { margin-top: auto; gap: 10px; }
-.get a { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 18px; border-radius: 10px; font-weight: 600; text-decoration: none; color: hsl(240 10% 4%); background: hsl(var(--primary)); }
-.get a:hover { background: hsl(var(--primary) / .88); }
-.get p { font: 400 .75rem/1.5 var(--mono); }
-.steps { counter-reset: s; display: flex; flex-direction: column; gap: 8px; }
-.steps li { counter-increment: s; display: grid; grid-template-columns: 16px 1fr; gap: 8px; }
-.steps li::before { content: counter(s); font: 500 .8125rem/1.75 var(--mono); color: hsl(var(--primary)); }
-dl { display: grid; gap: 2px; }
-dt { font-weight: 600; }
-dd + dt { margin-top: 8px; }
-.wiring { min-height: 0; min-width: 0; padding: 20px; display: flex; }
-.wiring img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.shell { height: 100dvh; display: grid; grid-template-rows: 60px minmax(0, 1fr); overflow: hidden; }
+.topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 0 24px; border-bottom: 1px solid hsl(var(--border) / .7); }
+.topbar h1 { font: 400 1.45rem/1 var(--display); color: hsl(var(--primary)); white-space: nowrap; }
+.tabs { display: flex; gap: 4px; }
+.tabs button { border: 0; background: none; padding: 9px 18px; border-radius: 999px; color: hsl(var(--muted-foreground)); cursor: pointer; white-space: nowrap; }
+.tabs button:hover { color: hsl(var(--foreground)); }
+.tabs button[aria-selected="true"] { background: hsl(var(--primary) / .15); color: hsl(var(--primary)); font-weight: 600; }
+.plain { justify-self: end; color: hsl(var(--foreground)); text-decoration: none; font-size: .9375rem; display: inline-flex; gap: 8px; align-items: center; padding: 8px 14px; border: 1px solid hsl(var(--border)); border-radius: 10px; white-space: nowrap; }
+.plain:hover { border-color: hsl(var(--primary) / .5); }
+.view { min-height: 0; overflow-y: auto; }
 
-@media (max-width: 1100px) and (min-width: 861px) {
-  .shell { height: auto; min-height: 100dvh; overflow: visible; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .wiring { grid-column: 1 / -1; order: -1; height: 72dvh; border-bottom: 1px solid hsl(var(--border) / .6); }
-  .side { overflow: visible; }
-  .side.right { border-left: 0; }
-}
-@media (max-width: 860px) {
-  .shell { display: flex; flex-direction: column; height: auto; overflow: visible; }
-  .side { overflow: visible; padding: 26px 18px; }
-  .side.left, .side.right { border: 0; }
-  .side.right { padding-top: 10px; }
+/* ---- quick start ---- */
+#start { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.stage { min-height: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at 50% 50%, hsl(var(--primary) / .13), transparent 62%); }
+.stage svg { width: 100%; height: 100%; max-height: calc(100dvh - 100px); overflow: visible; }
+.how { display: flex; flex-direction: column; justify-content: center; gap: clamp(28px, 6vh, 60px); padding: 32px clamp(24px, 5vw, 80px) 32px 16px; }
+.big { display: flex; flex-direction: column; gap: clamp(16px, 3vh, 30px); }
+.big li { display: grid; grid-template-columns: 60px 1fr; gap: 20px; align-items: center; }
+.big svg { width: 60px; height: 60px; padding: 15px; border-radius: 18px; background: hsl(var(--primary) / .13); color: hsl(var(--primary)); }
+.big h2 { font-size: clamp(1.6rem, 2.5vw, 2.2rem); }
+.load { display: flex; flex-direction: column; gap: 14px; }
+.load ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.load li { border-top: 2px solid hsl(var(--primary) / .5); padding-top: 10px; font-size: .9375rem; }
+.load li span { display: block; }
+
+#lids { transition: transform .22s; transform-origin: 0 -40px; transform: scaleY(.62); }
+#brow { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); transform: translateY(13px); }
+#pupils { transition: transform .12s linear; }
+#arm { transform-origin: 362px 250px; transform: rotate(38deg); transition: transform .4s; }
+.awake #lids { transform: scaleY(.06); }
+.awake.blink #lids { transform: scaleY(1); transition-duration: .07s; }
+.awake #brow { transform: none; }
+.awake #arm { animation: wave .62s ease-in-out 5 alternate; }
+#smile { transition: d .3s; d: path("M208 268q32 10 64 0"); }
+.awake #smile { d: path("M200 258q40 52 80 0"); }
+@keyframes wave { from { transform: rotate(8deg); } to { transform: rotate(-32deg); } }
+
+/* ---- reference ---- */
+#reference { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.wiring { min-height: 0; padding: 20px; }
+.wiring img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.facts { padding: 28px 36px 28px 16px; display: flex; flex-direction: column; justify-content: center; gap: clamp(22px, 4.5vh, 42px); }
+.facts section { display: flex; flex-direction: column; gap: 12px; }
+.fixes { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 10px 18px; }
+.fixes dt { font-weight: 600; }
+
+/* the parts of the show, same look everywhere */
+.part { --c: var(--muted-foreground); }
+.part.rest { --c: 220 9% 46%; } .part.greeting { --c: 39 100% 50%; } .part.extra { --c: 14 86% 58%; } .part.signoff { --c: 330 62% 60%; }
+.parts { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: baseline; }
+.tag { font-weight: 600; color: hsl(var(--c)); }
+.part.rest.tag { color: hsl(220 9% 72%); }
+
+/* ---- settings ---- */
+#settings { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 400px); }
+.tune { min-height: 0; overflow-y: auto; padding: 26px 32px; display: flex; flex-direction: column; justify-content: space-evenly; gap: 30px; }
+.story { display: flex; flex-direction: column; gap: 18px; }
+.line { display: grid; gap: 6px; }
+.track { display: flex; gap: 3px; height: 62px; }
+.seg { flex: 1 1 0; min-width: 34px; border-radius: 9px; background: hsl(var(--c) / .2); color: hsl(var(--foreground)); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; font-size: .875rem; line-height: 1.25; text-align: center; transition: flex-grow .25s, background .2s, box-shadow .2s; }
+.seg b { font-weight: 600; white-space: nowrap; }
+.seg small { font: .8125rem var(--mono); white-space: nowrap; }
+.seg.greeting, .seg.extra, .seg.signoff { background: hsl(var(--c) / .85); color: hsl(240 10% 5%); }
+.seg.wait { background: repeating-linear-gradient(135deg, hsl(var(--border)) 0 5px, transparent 5px 10px); border: 1px solid hsl(var(--border)); }
+.seg.wait { min-width: 52px; }
+.seg.lit { box-shadow: inset 0 0 0 2px hsl(var(--foreground)); }
+.people { display: flex; gap: 3px; height: 24px; font-size: .8125rem; }
+.people span { flex: 1 1 0; min-width: 0; border-radius: 6px; display: flex; align-items: center; justify-content: center; white-space: nowrap; transition: flex-grow .25s; }
+.people .after { border: 1px dashed hsl(190 75% 55% / .5); color: hsl(190 75% 72%); font-family: var(--mono); min-width: 34px; }
+.people .lit { box-shadow: inset 0 0 0 2px hsl(var(--foreground)); }
+.people .there { background: hsl(190 75% 55% / .22); color: hsl(190 75% 72%); }
+.knobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 40px; }
+.knob { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.knob output { font: 600 1rem var(--mono); color: hsl(var(--primary)); }
+.knob input { grid-column: 1 / -1; }
+input[type="range"] { appearance: none; width: 100%; height: 24px; margin: 0; background: none; cursor: pointer; --at: 50%; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 9px; background: linear-gradient(90deg, hsl(var(--primary)) var(--at), hsl(var(--border)) var(--at)); }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 9px; background: linear-gradient(90deg, hsl(var(--primary)) var(--at), hsl(var(--border)) var(--at)); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: hsl(var(--foreground)); }
+input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: hsl(var(--foreground)); }
+
+.box { min-height: 0; overflow-y: auto; padding: 26px 24px; display: flex; flex-direction: column; gap: 28px; border-left: 1px solid hsl(var(--border) / .7); background: hsl(var(--card) / .5); }
+.box section { display: flex; flex-direction: column; gap: 10px; }
+.slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.slot { display: grid; gap: 4px; text-align: center; font: .8125rem var(--mono); color: hsl(var(--muted-foreground)); }
+.slot select { appearance: none; width: 100%; padding: 11px 2px; text-align: center; text-align-last: center; font: 600 .875rem var(--sans); border: 0; border-radius: 9px; cursor: pointer; background: hsl(var(--c) / .85); color: hsl(240 10% 5%); }
+.slot.rest select { background: hsl(var(--c) / .55); color: hsl(var(--foreground)); }
+.slot option { background: hsl(var(--card)); color: hsl(var(--foreground)); }
+.choice { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px; border-radius: 12px; background: hsl(var(--background)); border: 1px solid hsl(var(--border)); }
+.choice button { border: 0; background: none; border-radius: 9px; padding: 9px 4px; font-size: .9375rem; cursor: pointer; color: hsl(var(--muted-foreground)); }
+.choice button[aria-pressed="true"] { background: hsl(var(--primary) / .15); color: hsl(var(--primary)); font-weight: 600; }
+.drop { display: block; padding: 15px; border: 1.5px dashed hsl(var(--border)); border-radius: 12px; text-align: center; cursor: pointer; color: hsl(var(--muted-foreground)); font-size: .9375rem; }
+.drop:hover, .drop.over, .drop:focus-within { border-color: hsl(var(--primary) / .6); color: hsl(var(--foreground)); }
+.drop.has { border-style: solid; border-color: hsl(var(--primary) / .6); color: hsl(var(--foreground)); }
+.drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ship { margin-top: auto; }
+#changes { display: grid; gap: 5px; font-size: .9375rem; }
+#changes li { display: flex; justify-content: space-between; gap: 12px; }
+#changes span:last-child { font-family: var(--mono); font-size: .875rem; white-space: nowrap; }
+#changes s { color: hsl(var(--muted-foreground)); margin-right: 8px; }
+.go { border: 0; border-radius: 12px; padding: 16px; font-weight: 600; font-size: 1.0625rem; cursor: pointer; background: hsl(var(--primary)); color: hsl(240 10% 4%); }
+.go:hover { background: hsl(var(--primary) / .88); }
+.undo { border: 0; background: none; padding: 6px; cursor: pointer; color: hsl(var(--muted-foreground)); }
+.undo:hover { color: hsl(var(--foreground)); }
+
+@media (max-width: 960px) {
+  .shell { height: auto; min-height: 100dvh; overflow: visible; display: block; }
+  .topbar { position: sticky; top: 0; z-index: 2; grid-template-columns: 1fr auto; gap: 10px; padding: 12px 16px 8px; background: hsl(var(--background) / .94); backdrop-filter: blur(12px); }
+  .tabs { grid-row: 2; grid-column: 1 / -1; }
+  .tabs button { flex: 1; padding: 9px 4px; }
+  .view, .tune, .box { overflow: visible; }
+  #start, #reference, #settings { display: flex; flex-direction: column; }
+  .stage { padding: 8px 16px; } .stage svg { height: 42dvh; }
+  .how, .facts { padding: 20px 18px 36px; }
+  .load ol { grid-template-columns: 1fr 1fr; gap: 18px 14px; }
   .wiring { padding: 0; }
-  .wiring img { height: auto; }
+  .tune { padding: 22px 16px; gap: 40px; }
+  .knobs { grid-template-columns: 1fr; }
+  .track { gap: 2px; } .seg { min-width: 20px; font-size: .75rem; } .seg.greeting, .seg.signoff { min-width: 53px; } .seg.wait { min-width: 46px; } .people .there:not(:only-child) { min-width: 38px; } .seg small { font-size: .75rem; }
+  .box { border-left: 0; border-top: 1px solid hsl(var(--border) / .7); padding: 26px 16px 36px; }
 }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 <div class="shell">
-
-  <div class="side left">
+  <header class="topbar">
     <h1>Animatronic pizza</h1>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" id="t-start" aria-controls="start" aria-selected="true">Quick start</button>
+      <button role="tab" id="t-reference" aria-controls="reference" aria-selected="false" tabindex="-1">Reference</button>
+      <button role="tab" id="t-settings" aria-controls="settings" aria-selected="false" tabindex="-1">Settings</button>
+    </div>
+    <a class="plain" id="plain" href="pizza-handoff.zip" target="_blank" rel="noopener" download>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      Firmware
+    </a>
+  </header>
 
-    <section>
-      <h2 class="eyebrow">every day</h2>
-      <ol class="steps">
-        <li><span><b>Plug it in.</b> Servos go to their start position.</span></li>
-        <li><span><b>Wait 30 seconds.</b> The motion sensor is settling.</span></li>
-        <li><span><b>Walk up.</b> It plays while someone is there.</span></li>
+  <main class="view" id="start" role="tabpanel" aria-labelledby="t-start">
+    <div class="stage" id="stage">
+      <svg viewBox="40 20 420 440" role="img" aria-label="A pizza slice that wakes up and waves when you come close">
+        <g id="arm">
+          <path d="M350 262Q398 250 410 176" fill="none" stroke="#e8a33d" stroke-width="17" stroke-linecap="round"/>
+          <g fill="#fff6e4"><circle cx="412" cy="156" r="23"/><rect x="393" y="112" width="12" height="38" rx="6" transform="rotate(-14 399 131)"/><rect x="408" y="106" width="12" height="42" rx="6"/><rect x="423" y="112" width="12" height="38" rx="6" transform="rotate(14 429 131)"/><rect x="384" y="146" width="12" height="28" rx="6" transform="rotate(-58 390 160)"/></g>
+        </g>
+        <path d="M96 118Q240 66 384 118L256 438Q240 462 224 438Z" fill="#ffc83d"/>
+        <path d="M96 118Q240 66 384 118L372 148Q352 172 336 146Q318 190 296 150Q240 132 196 150Q176 186 156 148Q132 172 108 148Z" fill="#d8402a"/>
+        <path d="M78 112Q240 34 402 112Q412 136 390 142Q240 84 90 142Q68 136 78 112Z" fill="#d98a35"/>
+        <path d="M98 108Q240 48 382 108" fill="none" stroke="#f0b264" stroke-width="7" stroke-linecap="round"/>
+        <g fill="#c93a27"><circle cx="246" cy="352" r="24"/><circle cx="178" cy="284" r="15"/><circle cx="308" cy="296" r="17"/></g>
+        <g fill="#8f2518" opacity=".55"><circle cx="240" cy="346" r="4"/><circle cx="254" cy="358" r="4"/><circle cx="310" cy="291" r="3"/></g>
+        <g fill="#4d9a45"><path d="M206 322q12-13 24-3q-10 12-24 3Z"/><path d="M272 388q4-15 18-14q-2 14-18 14Z"/></g>
+        <g id="brow" fill="none" stroke="#6d2a14" stroke-width="10" stroke-linecap="round"><path d="M166 158Q190 142 216 154"/><path d="M264 154Q290 142 314 158"/></g>
+        <clipPath id="eyes"><circle cx="192" cy="208" r="36"/><circle cx="288" cy="208" r="36"/></clipPath>
+        <g clip-path="url(#eyes)">
+          <path d="M150 170H330V250H150Z" fill="#fffaf0"/>
+          <g id="pupils"><g fill="#2b1710"><circle cx="192" cy="210" r="17"/><circle cx="288" cy="210" r="17"/></g><g fill="#fff"><circle cx="198" cy="203" r="5.5"/><circle cx="294" cy="203" r="5.5"/></g></g>
+          <g transform="translate(150 212)"><rect id="lids" x="0" y="-40" width="180" height="78" fill="#eaa92c"/></g>
+        </g>
+        <path id="smile" d="M208 268q32 10 64 0" fill="none" stroke="#6d2a14" stroke-width="9" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="how">
+      <ol class="big">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><div><h2>Plug it in</h2><p class="soft">Keep fingers clear. It can move at any time.</p></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg><div><h2>Wait <span data-show="warmup">30</span> seconds</h2><p class="soft">The motion sensor is waking up.</p></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="m9 22 3-7 3 3v4M7 12l2-4 4-1 2 4 3 1M12 15l1-8"/></svg><div><h2>Walk up</h2><p class="soft">It plays while someone is there.</p></div></li>
       </ol>
-    </section>
-
-    <section>
-      <h2 class="eyebrow">if something is wrong</h2>
-      <dl>
-        <dt>Acting up</dt><dd>Unplug it, wait a few seconds, plug it back in.</dd>
-        <dt>Nothing happens</dt><dd>Give it the 30 seconds. Then check the sensor's knobs: TIME at minimum, LUX at daylight.</dd>
-        <dt>It never stops</dt><dd>The sensor sees heat, a fan or sunlight. Turn SENS down.</dd>
-        <dt>Mega's light blinks fast, nothing moves</dt><dd>Animations are too big. Fewer keyframes, export again.</dd>
-      </dl>
-    </section>
-
-    <section class="get">
-      <a href="pizza-handoff.zip" target="_blank" rel="noopener" download>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-        Download the firmware
-      </a>
-      <p>Build <!--BUILD-->local<!--/BUILD-->. Full guide in its README.</p>
-    </section>
-  </div>
-
-  <main class="wiring">
-    <img src="wiring.svg" alt="Wiring: the motion sensor reaches pin D2 through a 10k and 4.7k divider. Five servos take their signals from D5 to D9 (eye left/right, eye up/down, blink, brow, wave) and their power from a 7.5 volt supply through a fuse block. All grounds are joined.">
+      <section class="load">
+        <h2>New animations</h2>
+        <ol>
+          <li><b>Animate</b><span class="soft">In Bottango. Start and end on the same pose.</span></li>
+          <li><b>Export</b><span class="soft">As code, "play on start" unticked.</span></li>
+          <li><b>Add</b><span class="soft">Drop both files in Settings and download.</span></li>
+          <li><b>Upload</b><span class="soft">In the Arduino IDE, to a Mega 2560.</span></li>
+        </ol>
+      </section>
+    </div>
   </main>
 
-  <div class="side right">
-    <section>
-      <h2 class="eyebrow">loading animations</h2>
-      <ol class="steps">
-        <li><span>In Bottango, start and end every animation on the <b>same pose</b>.</span></li>
-        <li><span>Export as code, with "play on start" unticked.</span></li>
-        <li><span>Put the two <code>GeneratedCodeAnimations</code> files next to the <code>.ino</code>.</span></li>
-        <li><span>Upload to <b>Arduino Mega or Mega 2560</b>.</span></li>
-      </ol>
-    </section>
+  <main class="view" id="reference" role="tabpanel" aria-labelledby="t-reference" hidden>
+    <div class="wiring"><img src="{{WIRING}}" alt="Wiring: the motion sensor reaches pin D2 through a 10k and 4.7k divider. Five servos take their signals from D5 to D9 (eye left/right, eye up/down, blink, brow, wave) and their power from a 7.5 volt supply through a fuse block. All grounds are joined."></div>
+    <div class="facts">
+      <section>
+        <h2>What it plays</h2>
+        <div class="parts">
+          <span class="part rest tag">Rest</span><span class="soft">Nobody there. Loops.</span>
+          <span class="part greeting tag">Greeting</span><span class="soft">Someone arrives.</span>
+          <span class="part extra tag">Extra</span><span class="soft">They stay. A short routine.</span>
+          <span class="part signoff tag">Sign-off</span><span class="soft">They leave.</span>
+        </div>
+        <p class="soft">Only one animation? It's the greeting, and the pizza sits still in between.</p>
+      </section>
+      <section>
+        <h2>Room for animations</h2>
+        <p class="soft"><b>62 KB</b>, about 2.5 busy minutes in total. Calm movement lasts longer.</p>
+      </section>
+      <section>
+        <h2>If something's wrong</h2>
+        <dl class="fixes">
+          <dt>Acting up</dt><dd class="soft">Unplug, wait a few seconds, plug back in.</dd>
+          <dt>Nothing happens</dt><dd class="soft">On the sensor: TIME to minimum, LUX to daylight.</dd>
+          <dt>Never stops</dt><dd class="soft">On the sensor: turn SENS down.</dd>
+          <dt>Mega light blinks fast</dt><dd class="soft">Animations too big. Use fewer keyframes.</dd>
+        </dl>
+      </section>
+    </div>
+  </main>
 
-    <section>
-      <h2 class="eyebrow">with one animation</h2>
-      <p>Still until someone arrives. Plays, then again while they stay.</p>
-    </section>
-
-    <section>
-      <h2 class="eyebrow">with four, in this order</h2>
-      <ol class="steps">
-        <li><span><b>Rest.</b> Loops when nobody is there.</span></li>
-        <li><span><b>Greeting.</b> Someone arrives.</span></li>
-        <li><span><b>Sign-off.</b> They leave.</span></li>
-        <li><span><b>Extra.</b> A short routine for people who stay after the greeting.</span></li>
-      </ol>
-    </section>
-
-    <section>
-      <h2 class="eyebrow">room for animations</h2>
-      <p><b>62 KB in total.</b> About 2.5 minutes with all five servos keyed twice a second, longer if the movement is calmer.</p>
-    </section>
-  </div>
+  <main class="view" id="settings" role="tabpanel" aria-labelledby="t-settings" hidden>
+    <div class="tune">
+      <section class="story">
+        <h2>Someone stops by</h2>
+        <div class="line" id="short" aria-hidden="true"></div>
+        <div class="knobs" data-knobs="warmup linger"></div>
+      </section>
+      <section class="story">
+        <h2>Someone stays a while</h2>
+        <div class="line" id="long" aria-hidden="true"></div>
+        <div class="knobs" data-knobs="gapMin gapMax extras breather"></div>
+      </section>
+    </div>
+    <aside class="box">
+      <section>
+        <h3>Animation order</h3>
+        <div class="slots" id="slots"></div>
+      </section>
+      <section>
+        <h3>Motion sensor wire</h3>
+        <div class="choice" id="sensor" role="group" aria-label="Motion sensor wire">
+          <button type="button" data-v="high">Sends power</button><button type="button" data-v="low">Goes to ground</button>
+        </div>
+      </section>
+      <section>
+        <h3>Your animations</h3>
+        <label class="drop" id="drop"><input type="file" id="files" multiple accept=".h,.cpp"><span id="dropText">Drop the two exported files</span></label>
+      </section>
+      <section class="ship">
+        <ol id="changes" aria-live="polite"></ol>
+        <button type="button" class="go" id="go">Download</button>
+        <button type="button" class="undo" id="undo" hidden>Back to defaults</button>
+      </section>
+    </aside>
+  </main>
 </div>
+
+<script>
+{{ZIP_JS}}
+(function () {
+  "use strict";
+  var CONFIG = {{CONFIG}}, FIRMWARE = "{{FIRMWARE}}";
+  var FOLDER = "pizza/BottangoArduinoDriver/", EXPORTS = ["GeneratedCodeAnimations.h", "GeneratedCodeAnimations.cpp"];
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  // ---- tabs ----
+  var tabs = [].slice.call(document.querySelectorAll("[role=tab]"));
+  function open(tab) {
+    tabs.forEach(function (t) { var on = t === tab; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; $(t.getAttribute("aria-controls")).hidden = !on; });
+    scrollTo(0, 0);
+  }
+  tabs.forEach(function (t, i) {
+    t.onclick = function () { open(t); };
+    t.onkeydown = function (e) { var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { var n = tabs[(i + d + 3) % 3]; open(n); n.focus(); } };
+  });
+
+  // ---- the pizza: asleep until someone comes close, like the real one ----
+  var stage = $("stage"), sleep;
+  function wake() { clearTimeout(sleep); stage.classList.add("awake"); sleep = setTimeout(function () { stage.classList.remove("awake"); $("pupils").style.transform = ""; }, 4500); }
+  stage.addEventListener("pointerdown", wake);
+  addEventListener("pointermove", function (e) {
+    var r = stage.getBoundingClientRect(); if (!r.width) return;
+    var x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height * .45);
+    if (Math.abs(x) < r.width / 2 && Math.abs(y) < r.height / 2) wake();
+    if (stage.classList.contains("awake")) { var d = Math.max(90, Math.hypot(x, y)); $("pupils").style.transform = "translate(" + x / d * 17 + "px," + y / d * 13 + "px)"; }
+  });
+  setInterval(function () { stage.classList.add("blink"); setTimeout(function () { stage.classList.remove("blink"); }, 130); }, 3100);
+
+  // ---- settings: read from the real PizzaConfig.h, written back to it ----
+  function define(name) { return new RegExp("^(#define " + name + "[ \\t]+)(\\S+)", "m"); }
+  function get(name) { return CONFIG.match(define(name))[2]; }
+  var KNOBS = {
+    warmup: { label: "Wake-up time", define: "PIZZA_PIR_WARMUP_MS", unit: 1000, min: 10, max: 90, step: 5 },
+    linger: { label: "Counts as gone after", define: "PIZZA_LINGER_MS", unit: 1000, min: 1, max: 30, step: 1 },
+    gapMin: { label: "Shortest pause", define: "PIZZA_GAP_MIN_MS", unit: 1000, min: 0, max: 60, step: 1 },
+    gapMax: { label: "Longest pause", define: "PIZZA_GAP_MAX_MS", unit: 1000, min: 0, max: 60, step: 1 },
+    extras: { label: "Extras before a break", define: "PIZZA_EXTRAS_BEFORE_BREATHER", unit: 1, min: 1, max: 20, step: 1 },
+    breather: { label: "Break length", define: "PIZZA_BREATHER_MS", unit: 1000, min: 5, max: 300, step: 5 }
+  };
+  var ROLES = { rest: ["Rest", "PIZZA_ANIM_REST"], greeting: ["Greeting", "PIZZA_ANIM_GREETING"], signoff: ["Sign-off", "PIZZA_ANIM_SIGNOFF"], extra: ["Extra"] };
+  function defaults() {
+    var s = { order: ["extra", "extra", "extra", "extra"], sensor: get("PIZZA_PIR_ACTIVE") === "HIGH" ? "high" : "low" };
+    for (var k in KNOBS) s[k] = +get(KNOBS[k].define) / KNOBS[k].unit;
+    for (var r in ROLES) if (ROLES[r][1] && +get(ROLES[r][1]) >= 0) s.order[+get(ROLES[r][1])] = r;
+    return s;
+  }
+  var base = defaults(), now = defaults(), exported = {};
+  function shown(k, v) { return k === "extras" ? String(v) : v + " s"; }
+
+  function config() {
+    var text = CONFIG, set = function (name, v) { text = text.replace(define(name), function (_, a) { return a + v; }); };
+    for (var k in KNOBS) set(KNOBS[k].define, now[k] * KNOBS[k].unit);
+    for (var r in ROLES) if (ROLES[r][1]) set(ROLES[r][1], now.order.indexOf(r));
+    set("PIZZA_PIR_INPUT", now.sensor === "high" ? "INPUT" : "INPUT_PULLUP");
+    set("PIZZA_PIR_ACTIVE", now.sensor === "high" ? "HIGH" : "LOW");
+    return text;
+  }
+
+  document.querySelectorAll("[data-knobs]").forEach(function (group) {
+    group.dataset.knobs.split(" ").forEach(function (k) {
+      var d = KNOBS[k], row = el("label", "knob"), input = d.input = el("input");
+      input.type = "range"; input.min = d.min; input.max = d.max; input.step = d.step;
+      d.output = el("output"); row.append(el("span", "", d.label), d.output, input); group.append(row);
+      input.oninput = function () {
+        now[k] = +input.value;
+        if (k === "gapMin" && now.gapMax < now.gapMin) now.gapMax = now.gapMin;
+        if (k === "gapMax" && now.gapMin > now.gapMax) now.gapMin = now.gapMax;
+        draw();
+      };
+      var light = function (on) { return function () { document.querySelectorAll('[data-k~="' + k + '"]').forEach(function (s) { s.classList.toggle("lit", on); }); lit = on ? k : ""; }; };
+      row.onpointerenter = input.onfocus = light(true); row.onpointerleave = input.onblur = light(false);
+    });
+  });
+  var lit = "";
+
+  now.order.forEach(function (_, i) {
+    var slot = el("label", "slot part"), pick = el("select");
+    for (var r in ROLES) { var o = el("option", "", ROLES[r][0]); o.value = r; pick.append(o); }
+    pick.onchange = function () {
+      var other = pick.value === "extra" ? -1 : now.order.indexOf(pick.value);
+      if (other >= 0) now.order[other] = now.order[i]; // one of each: they trade places
+      now.order[i] = pick.value; draw();
+    };
+    slot.append(el("span", "", i + 1), pick); $("slots").append(slot);
+  });
+  $("sensor").onclick = function (e) { if (e.target.dataset.v) { now.sensor = e.target.dataset.v; draw(); } };
+
+  // ---- the two stories, drawn to scale ----
+  var PLAY = 8, THERE = 4; // seconds, stand-ins for an animation and a short look
+  function fill(id, top, bottom) {
+    var row = function (cls, list) {
+      var r = el("div", cls);
+      list.forEach(function (s) { var d = el(cls === "track" ? "div" : "span", s.cls); d.style.flexGrow = s.t; if (s.k) d.dataset.k = s.k; if (s.k && lit && s.k.split(" ").indexOf(lit) >= 0) d.classList.add("lit"); if (s.name) d.append(cls === "track" ? el("b", "", s.name) : s.name); if (s.note) d.append(el("small", "", s.note)); r.append(d); });
+      return r;
+    };
+    $(id).replaceChildren(row("people", top), row("track", bottom));
+  }
+  function play(role, n) { return { cls: "seg part " + role, t: PLAY, name: ROLES[role][0], note: n }; }
+  function has(role) { return now.order.indexOf(role) >= 0; }
+  function idle(t, note, k) { return { cls: "seg part rest", t: t, name: has("rest") ? "Rest" : "Still", note: note, k: k }; }
+  function stories() {
+    var mid = (now.gapMin + now.gapMax) / 2, gap = { cls: "seg wait", t: Math.max(1, mid), note: now.gapMin === now.gapMax ? now.gapMin + " s" : now.gapMin + "–" + now.gapMax + " s", k: "gapMin gapMax" };
+    var hello = has("greeting") ? play("greeting") : play("extra"), bye = has("signoff") ? [play("signoff")] : [];
+    // the sensor keeps counting someone for a while after they go; a long wait earns them an extra
+    var counted = THERE + now.linger, rest = counted - PLAY, tail = rest > 0 && has("extra") ? [{ cls: "seg part extra", t: rest, name: rest > 4 ? "Extra" : "" }] : [];
+    fill("short", [{ t: now.warmup + PLAY }, { cls: "there", t: THERE, name: "there" }, { cls: "after", t: now.linger, name: now.linger + " s", k: "linger" }, { t: Math.max(0, -rest) + bye.length * PLAY + PLAY }],
+      [{ cls: "seg wait", t: now.warmup, name: "Waking up", note: now.warmup + " s", k: "warmup" }, idle(PLAY), hello].concat(tail, bye, [idle(PLAY)]));
+    var more = has("extra") ? "extra" : "greeting", many = play(more, "× " + now.extras); many.t = PLAY + now.extras * 2; many.k = "extras";
+    fill("long", [{ cls: "there", t: 1, name: "someone there the whole time" }],
+      [hello, gap, many].concat(bye, [idle(now.breather, now.breather + " s", "breather"), hello]));
+  }
+
+  function changes() {
+    var out = [], k;
+    for (k in KNOBS) if (now[k] !== base[k]) out.push([KNOBS[k].label, shown(k, base[k]), shown(k, now[k])]);
+    if (now.order.join() !== base.order.join()) out.push(["Animation order", "", "changed"]);
+    if (now.sensor !== base.sensor) out.push(["Sensor wire", "", now.sensor === "low" ? "to ground" : "power"]);
+    if (ready()) out.push(["Animations", "", "added"]);
+    return out;
+  }
+  function ready() { return EXPORTS.every(function (n) { return exported[n]; }); }
+
+  function draw() {
+    for (var k in KNOBS) { var d = KNOBS[k]; d.input.value = now[k]; d.output.textContent = shown(k, now[k]); d.input.style.setProperty("--at", (now[k] - d.min) / (d.max - d.min) * 100 + "%"); }
+    document.querySelectorAll("#slots .slot").forEach(function (s, i) { s.className = "slot part " + now.order[i]; s.lastChild.value = now.order[i]; });
+    document.querySelectorAll("#sensor button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === now.sensor); });
+    document.querySelector('[data-show="warmup"]').textContent = now.warmup;
+    stories();
+    var list = changes();
+    $("changes").replaceChildren.apply($("changes"), list.map(function (c) { var li = el("li"), v = el("span"); if (c[1]) v.append(el("s", "", c[1])); v.append(c[2]); li.append(el("span", "", c[0]), v); return li; }));
+    $("go").textContent = SANDBOXED ? (list.length ? "Copy my settings file" : "Copy the settings file") : list.length ? "Download my version" : "Download";
+    $("undo").hidden = !list.length;
+  }
+
+  // ---- exported animations ----
+  function take(list) {
+    var good = [].filter.call(list, function (f) { return EXPORTS.indexOf(f.name) >= 0; });
+    if (!good.length) { $("dropText").textContent = "Looking for GeneratedCodeAnimations .h and .cpp"; return; }
+    Promise.all(good.map(function (f) { return f.arrayBuffer().then(function (b) { exported[f.name] = new Uint8Array(b); }); })).then(function () {
+      var missing = EXPORTS.filter(function (n) { return !exported[n]; });
+      $("drop").classList.toggle("has", !missing.length);
+      $("dropText").textContent = missing.length ? "Now the " + missing[0].split(".")[1] + " one" : exported[EXPORTS[1]].length > 66000 ? "Added. Might be too big for the Mega" : "Both files added";
+      draw();
+    });
+  }
+  $("files").onchange = function () { take(this.files); this.value = ""; };
+  ["dragover", "dragleave", "drop"].forEach(function (n) { $("drop").addEventListener(n, function (e) { e.preventDefault(); this.classList.toggle("over", n === "dragover"); if (n === "drop") take(e.dataTransfer.files); }); });
+
+  // ---- out the door. A haven shows pages in a sandbox that blocks files made by the page,
+  // so there the settings file goes to the clipboard instead. ----
+  var SANDBOXED = self.origin === "null" && location.protocol !== "file:";
+  function save(name, bytes) {
+    var a = el("a"); a.href = URL.createObjectURL(new Blob([bytes], { type: "application/zip" })); a.download = name;
+    document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  }
+  function firmware() { return Uint8Array.from(atob(FIRMWARE), function (c) { return c.charCodeAt(0); }); }
+  $("go").onclick = function () {
+    if (SANDBOXED) {
+      var t = el("textarea"); t.value = config(); document.body.append(t); t.select(); document.execCommand("copy"); t.remove();
+      this.textContent = "Copied. Paste it over PizzaConfig.h"; return;
+    }
+    var files = {}, list = changes();
+    if (list.length) files[FOLDER + "PizzaConfig.h"] = new TextEncoder().encode(config());
+    if (ready()) EXPORTS.forEach(function (n) { files[FOLDER + n] = exported[n]; });
+    save(list.length ? "pizza-my-version.zip" : "pizza.zip", patchZip(firmware(), files));
+  };
+  if (!SANDBOXED) $("plain").onclick = function (e) { e.preventDefault(); save("pizza.zip", firmware()); };
+  $("undo").onclick = function () { now = defaults(); exported = {}; $("drop").classList.remove("has"); $("dropText").textContent = "Drop the two exported files"; draw(); };
+  draw();
+})();
+</script>
 </body>
 </html>
