@@ -10,7 +10,7 @@ namespace PizzaDirector
 {
     struct Settings
     {
-        // index of the animation for each part, -1 for none. Every other index is a bit.
+        // index of the animation for each part, -1 for none. Every other index is an extra.
         int8_t rest;
         int8_t greeting;
         int8_t signoff;
@@ -20,7 +20,7 @@ namespace PizzaDirector
         unsigned long gapMinMs; // pause between animations while someone stays
         unsigned long gapMaxMs;
 
-        uint8_t bitsBeforeBreather; // 0: never take one
+        uint8_t extrasBeforeBreather; // 0: never take one
         unsigned long breatherMs;
     };
 
@@ -44,7 +44,7 @@ namespace PizzaDirector
     // every loop. playing: is any animation running right now.
     Order update(bool motion, bool playing, unsigned long nowMs);
 
-    // what it is doing, for the tests: "resting", "greeting", "bit 4", ...
+    // what it is doing, for the tests: "resting", "greeting", "extra 4", ...
     const char *describe();
 } // namespace PizzaDirector
 

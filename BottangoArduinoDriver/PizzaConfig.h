@@ -15,7 +15,7 @@
 // !! DIRECTOR !!
 // Decides which exported animation plays, from the PIR alone:
 //   someone arrives         -> the greeting
-//   they are still there    -> one bit after another, shuffled, never the same twice running
+//   they are still there    -> one extra after another, shuffled, never the same twice running
 //   they have gone          -> the sign-off, then back to the rest loop
 // It only acts when the sketch is playing exported animations (USE_CODE_COMMAND_STREAM in
 // BottangoArduinoModules.h) and it never cuts an animation short, so every animation
@@ -25,8 +25,9 @@
 #define PIZZA_DIRECTOR
 
 // Which exported animation plays which part, by its index in the export (the first is 0).
-// -1 means the pizza has no such part. Every animation not named here is a bit.
-// These fit an export of four: rest, greeting, sign-off, bit. With fewer, the missing parts
+// An extra is a short routine for people who stay after the greeting.
+// -1 means the pizza has no such part. Every animation not named here is an extra.
+// These fit an export of four: rest, greeting, sign-off, extra. With fewer, the missing parts
 // are skipped. With only one, that one is the greeting, whatever index the others have: it
 // plays when someone arrives, again while they stay, and the pizza sits still otherwise.
 #define PIZZA_ANIM_REST 0     // loops while nobody is there. -1: sit still
@@ -44,10 +45,10 @@
 #define PIZZA_GAP_MIN_MS 1000
 #define PIZZA_GAP_MAX_MS 4000
 
-// After this many bits in one visit the pizza signs off and rests for the breather,
+// After this many extras in one visit the pizza signs off and rests for the breather,
 // whoever is watching. It gives the servos time to cool, and stops a PIR pin that is
 // stuck on from running the show for ever. 0: never.
-#define PIZZA_BITS_BEFORE_BREATHER 6
+#define PIZZA_EXTRAS_BEFORE_BREATHER 6
 #define PIZZA_BREATHER_MS 20000
 
 #endif

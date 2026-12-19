@@ -4,7 +4,7 @@ namespace PizzaDirector
 {
     namespace
     {
-        const uint8_t MAX_BITS = 32; // the driver's MAX_EXPORTED_ANIMATIONS
+        const uint8_t MAX_EXTRAS = 32; // the driver's MAX_EXPORTED_ANIMATIONS
 
         enum State : uint8_t
         {
@@ -17,7 +17,7 @@ namespace PizzaDirector
         enum Part : uint8_t
         {
             GREETING,
-            BIT,
+            EXTRA,
             SIGNOFF
         };
 
@@ -35,13 +35,13 @@ namespace PizzaDirector
         unsigned long restUntilMs = 0;
         bool breather = false;
 
-        uint8_t bitsThisVisit = 0;
+        uint8_t extrasThisVisit = 0;
 
-        // the bits, dealt like a shuffled deck: every one comes up before any repeats
-        uint8_t bag[MAX_BITS];
+        // the extras, dealt like a shuffled deck: every one comes up before any repeats
+        uint8_t bag[MAX_EXTRAS];
         uint8_t bagSize = 0;
         uint8_t bagNext = 0;
-        uint8_t lastBit = 255;
+        uint8_t lastExtra = 255;
 
         uint32_t rng = 0x9E3779B9UL;
 
@@ -86,8 +86,8 @@ namespace PizzaDirector
                 bag[i - 1] = bag[j];
                 bag[j] = swap;
             }
-            // a fresh deck must not open with the bit that closed the last one
-            if (bagSize > 1 && bag[0] == lastBit)
+            // a fresh deck must not open with the extra that closed the last one
+            if (bagSize > 1 && bag[0] == lastExtra)
             {
                 uint8_t swap = bag[0];
                 bag[0] = bag[bagSize - 1];
@@ -96,14 +96,14 @@ namespace PizzaDirector
             bagNext = 0;
         }
 
-        uint8_t dealBit()
+        uint8_t dealExtra()
         {
             if (bagNext >= bagSize)
             {
                 shuffleBag();
             }
-            lastBit = bag[bagNext++];
-            return lastBit;
+            lastExtra = bag[bagNext++];
+            return lastExtra;
         }
 
         Order none()
@@ -136,7 +136,7 @@ namespace PizzaDirector
 
         bool breatherDue()
         {
-            return settings.bitsBeforeBreather > 0 && bitsThisVisit >= settings.bitsBeforeBreather;
+            return settings.extrasBeforeBreather > 0 && extrasThisVisit >= settings.extrasBeforeBreather;
         }
 
         // the visit is over: say goodbye if there is a goodbye, then rest
@@ -151,17 +151,17 @@ namespace PizzaDirector
         }
 
         // the next thing to do for someone who is still there
-        Order nextBit()
+        Order nextExtra()
         {
             if (bagSize > 0)
             {
-                bitsThisVisit++;
-                return perform(dealBit(), BIT);
+                extrasThisVisit++;
+                return perform(dealExtra(), EXTRA);
             }
-            // no bits exported: the greeting is all there is, so it comes round again
+            // no extras exported: the greeting is all there is, so it comes round again
             if (has(settings.greeting))
             {
-                bitsThisVisit++;
+                extrasThisVisit++;
                 return perform((uint8_t)settings.greeting, GREETING);
             }
             return none();
@@ -186,7 +186,7 @@ namespace PizzaDirector
         }
 
         bagSize = 0;
-        for (uint8_t i = 0; i < count && bagSize < MAX_BITS; i++)
+        for (uint8_t i = 0; i < count && bagSize < MAX_EXTRAS; i++)
         {
             if ((int)i != settings.rest && (int)i != settings.greeting && (int)i != settings.signoff)
             {
@@ -194,13 +194,13 @@ namespace PizzaDirector
             }
         }
         bagNext = bagSize; // shuffle on the first deal
-        lastBit = 255;
+        lastExtra = 255;
 
         state = WARMING;
         startedMs = nowMs;
         motionSeen = false;
         breather = false;
-        bitsThisVisit = 0;
+        extrasThisVisit = 0;
     }
 
     Order update(bool motion, bool playing, unsigned long nowMs)
@@ -232,12 +232,12 @@ namespace PizzaDirector
             {
                 stirRandom(nowMs);
                 breather = false;
-                bitsThisVisit = 0;
+                extrasThisVisit = 0;
                 if (has(settings.greeting))
                 {
                     return perform((uint8_t)settings.greeting, GREETING);
                 }
-                return nextBit();
+                return nextExtra();
             }
             return none();
 
@@ -265,7 +265,7 @@ namespace PizzaDirector
             }
             if (reached(nowMs, pauseUntilMs))
             {
-                return nextBit();
+                return nextExtra();
             }
             return none();
         }
@@ -299,10 +299,10 @@ namespace PizzaDirector
             }
             else
             {
-                // "bit 12"
-                strcpy(description, "bit ");
+                // "extra 12"
+                strcpy(description, "extra ");
                 uint8_t n = playingIndex;
-                char *p = description + 4;
+                char *p = description + 6;
                 if (n >= 100)
                 {
                     *p++ = '0' + n / 100;
