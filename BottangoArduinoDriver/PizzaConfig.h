@@ -3,12 +3,6 @@
 
 // Everything the pizza adds on top of the stock Bottango driver is switched here.
 
-// !! DEBUG DISPLAY !!
-// The 480x320 parallel TFT shield (Bodmer's TFT_HX8357 library). For the bench only.
-// Off in the finished pizza. Uncomment this line to turn it on: the library then has to be
-// installed, and its fonts take about 14 KB of the room the animations have.
-// #define PIZZA_DEBUG_DISPLAY
-
 // !! PIR !!
 // The pin the PIR's output lands on (after the divider), and how to read it.
 // A PIR that drives the pin high on motion: INPUT and HIGH.
@@ -55,9 +49,5 @@
 // stuck on from running the show for ever. 0: never.
 #define PIZZA_BITS_BEFORE_BREATHER 6
 #define PIZZA_BREATHER_MS 20000
-
-// !! LOOK !!
-// The one accent colour of the debug display, RGB565.
-#define PIZZA_PRIMARY 0xFD20
 
 #endif

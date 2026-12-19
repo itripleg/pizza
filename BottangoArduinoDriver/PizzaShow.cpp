@@ -1,6 +1,5 @@
 #include "PizzaShow.h"
 #include "PizzaConfig.h"
-#include "PizzaDebugDisplay.h"
 #include "src/BottangoCore.h"
 
 #if defined(PIZZA_DIRECTOR) && !defined(PIZZA_PIR_PIN)
@@ -109,7 +108,7 @@ namespace PizzaShow
 
     void loop()
     {
-#if defined(USE_CODE_COMMAND_STREAM) || defined(USE_SD_CARD_COMMAND_STREAM)
+#ifdef PIZZA_DIRECTING
         CommandStreamProvider *player = BottangoCore::commandStreamProvider;
         if (player == nullptr)
         {
@@ -117,12 +116,10 @@ namespace PizzaShow
         }
         bool playing = player->streamIsInProgress();
 
-#ifdef PIZZA_DIRECTING
         // at power on the driver first plays a "setup" stream that registers the servos
         // and puts them on their start pose. Nothing can start until that is done.
         if (playing && player->commandStreamIsSetup)
         {
-            PizzaDebug::setActivity("setting up", false);
             return;
         }
         if (!directorBegun)
@@ -141,10 +138,6 @@ namespace PizzaShow
         {
             player->stop();
         }
-        PizzaDebug::setActivity(PizzaDirector::describe(), PizzaDirector::performing());
-#else
-        PizzaDebug::setActivity(playing ? "playing" : "idle", playing);
-#endif
 #endif
     }
 } // namespace PizzaShow

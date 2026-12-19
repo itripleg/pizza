@@ -97,7 +97,6 @@ The rest is for whoever works on the wiring or the code.
 | 2 | motion sensor output, through the divider below (`PIZZA_PIR_PIN`) |
 | 5 to 9 | the five servo signals (suggested: each servo's pin is set in Bottango) |
 | 13 | the built-in light. Do not put a servo here. |
-| 22 to 41, 44 | the debug display, only while it is fitted |
 
 Servo power comes from the conditioned supply, **never from the Mega's 5V pin**. The servo
 supply ground, the sensor ground and a Mega GND pin must all be tied together.
@@ -146,21 +145,6 @@ All in `BottangoArduinoDriver/PizzaConfig.h`, each explained beside it.
 | `PIZZA_PIR_WARMUP_MS`, `PIZZA_LINGER_MS`, `PIZZA_GAP_MIN_MS`, `PIZZA_GAP_MAX_MS` | timing |
 | `PIZZA_BITS_BEFORE_BREATHER`, `PIZZA_BREATHER_MS` | the forced rest |
 | `PIZZA_DIRECTOR` | comment it out to use Bottango's own playback settings instead |
-| `PIZZA_DEBUG_DISPLAY` | the bench display, off in the finished pizza |
-
-## The debug display
-
-![debug display](docs/debug-display.png)
-
-An optional 480x320 TFT shield for the bench. It shows each servo's pulse in microseconds,
-what the Mega reads on the sensor pin with a count of trips, what is playing, and the loop
-time, which turns red past 20 ms. It is the easiest way to check the sensor wiring. With
-nothing wired to pin 2 the pin floats and the count runs away.
-
-To use it, uncomment `PIZZA_DEBUG_DISPLAY` and install **TFT_HX8357** from
-https://github.com/Bodmer/TFT_HX8357 (it is not in the Library Manager). The panel type is
-chosen in that library's `User_Setup.h`: a white or scrambled screen means it is wrong. Its
-fonts cut the room for animations to about 48 KB, so switch it off for the final upload.
 
 ## The code
 
@@ -173,7 +157,6 @@ lines changed, each marked `PIZZA`, in the `.ino`, `BottangoArduinoCallbacks.cpp
 | `PizzaConfig.h` | the settings |
 | `PizzaDirector` | the rules above, with no Bottango or pin code in them |
 | `PizzaShow` | reads the sensor and tells the driver what to play |
-| `PizzaDebugDisplay` | the bench display |
 
 To build from the command line:
 
@@ -189,3 +172,7 @@ the marked lines. `PizzaShow.cpp` depends on the driver's playback internals, so
 
 See [LICENSE.txt](LICENSE.txt). In short: use and change it freely for this pizza, ask before
 selling it or using it elsewhere. The Bottango driver has its own licence, in its folder.
+
+## Credits
+
+Made by Joshua Bell / Motherhaven. Animation by [Bottango](https://www.bottango.com/).

@@ -272,11 +272,6 @@ namespace PizzaDirector
         return none();
     }
 
-    bool performing()
-    {
-        return state == PERFORMING;
-    }
-
     const char *describe()
     {
         const char *text = "resting";

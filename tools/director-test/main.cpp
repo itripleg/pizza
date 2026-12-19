@@ -2,7 +2,7 @@
 // and checks what it orders. No Mega, no Bottango.
 //
 // Build from this folder with any C++17 compiler, for example a portable zig:
-//   zig c++ -std=c++17 -I ../display-render -I ../../BottangoArduinoDriver
+//   zig c++ -std=c++17 -I . -I ../../BottangoArduinoDriver
 //       main.cpp ../../BottangoArduinoDriver/PizzaDirector.cpp -o director-test
 // It prints the timeline of one visit, then one line per check. Exit code 0 means all passed.
 #include "Arduino.h"
