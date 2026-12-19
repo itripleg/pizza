@@ -55,7 +55,10 @@ Both work, with nothing to change.
 |---|---|
 | **One** | Still until someone arrives, then it plays. It plays again while they stay. |
 | **Four** | In this order: a **rest** loop for when nobody is there, a **greeting**, a **sign-off** for when they leave, and an **extra**, a short routine for people who stay after the greeting. |
-| **More** | The first three as above. All the rest are extras, shuffled. |
+| **More** | The first three as above. All the others are extras, shuffled. |
+
+Any of them can be tiny, or have no movement at all. Rest is the one to think about: it runs all
+day, so a still or barely moving rest saves wear on the servos.
 
 The order is the order in the exported file. If the wrong one plays at the wrong time, change
 the three `PIZZA_ANIM_` numbers in `PizzaConfig.h`. The first animation is 0.
@@ -138,7 +141,8 @@ The easy way is the Settings tab of `Start here.html`. By hand, they are all in 
 ## The code
 
 The firmware is Bottango's Arduino driver 0.8.0e1 with a few files added (`Pizza*`) and a few
-lines changed, each marked `PIZZA`, in the `.ino` and the three `BottangoArduino` files next to it.
+lines changed, each marked `PIZZA`, in the `.ino`, the three `BottangoArduino` files next to it
+and `src/CodeCommandStreamDataSource.cpp`.
 
 | File | What it is |
 |---|---|

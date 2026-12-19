@@ -41,8 +41,8 @@ code { font: .875em var(--mono); }
 .tabs button { border: 0; background: none; padding: 9px 18px; border-radius: 999px; color: hsl(var(--muted-foreground)); cursor: pointer; white-space: nowrap; }
 .tabs button:hover { color: hsl(var(--foreground)); }
 .tabs button[aria-selected="true"] { background: hsl(var(--primary) / .15); color: hsl(var(--primary)); font-weight: 600; }
-.plain { justify-self: end; color: hsl(var(--foreground)); text-decoration: none; font-size: .9375rem; display: inline-flex; gap: 8px; align-items: center; padding: 8px 14px; border: 1px solid hsl(var(--border)); border-radius: 10px; white-space: nowrap; }
-.plain:hover { border-color: hsl(var(--primary) / .5); }
+.plain { justify-self: end; background: hsl(var(--primary)); color: hsl(240 10% 4%); font-weight: 600; text-decoration: none; display: inline-flex; gap: 9px; align-items: center; padding: 9px 18px; border-radius: 10px; white-space: nowrap; }
+.plain:hover { background: hsl(var(--primary) / .88); }
 .view { min-height: 0; overflow-y: auto; }
 
 /* ---- quick start ---- */
@@ -77,7 +77,7 @@ code { font: .875em var(--mono); }
 .wiring img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .facts { padding: 28px 36px 28px 16px; display: flex; flex-direction: column; justify-content: center; gap: clamp(22px, 4.5vh, 42px); }
 .facts section { display: flex; flex-direction: column; gap: 12px; }
-.fixes { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 10px 18px; }
+.fixes { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3.4fr); gap: 10px 18px; }
 .fixes dt { font-weight: 600; }
 
 /* the parts of the show, same look everywhere */
@@ -131,6 +131,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 
 .box { min-height: 0; overflow-y: auto; padding: 26px 24px; display: flex; flex-direction: column; gap: 28px; border-left: 1px solid hsl(var(--border) / .7); background: hsl(var(--card) / .5); }
 .box section { display: flex; flex-direction: column; gap: 10px; }
+.note { font-size: .875rem; }
 .slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .slot { display: grid; gap: 4px; text-align: center; font: .8125rem var(--mono); color: hsl(var(--muted-foreground)); }
 .slot select { appearance: none; width: 100%; padding: 11px 2px; text-align: center; text-align-last: center; font: 600 .875rem var(--sans); border: 0; border-radius: 9px; cursor: pointer; background: hsl(var(--c) / .85); color: hsl(240 10% 5%); }
@@ -156,6 +157,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 @media (max-width: 960px) {
   .shell { height: auto; min-height: 100dvh; overflow: visible; display: block; }
   .topbar { position: sticky; top: 0; z-index: 2; grid-template-columns: 1fr auto; gap: 10px; padding: 12px 16px 8px; background: hsl(var(--background) / .94); backdrop-filter: blur(12px); }
+  .topbar h1 { font-size: 1.15rem; } .plain { font-size: .9375rem; padding: 9px 13px; }
   .tabs { grid-row: 2; grid-column: 1 / -1; }
   .tabs button { flex: 1; padding: 9px 4px; }
   .view, .tune, .box { overflow: visible; }
@@ -185,7 +187,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
     </div>
     <a class="plain" id="plain" href="pizza-handoff.zip" target="_blank" rel="noopener" download>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-      Firmware
+      Download Firmware
     </a>
   </header>
 
@@ -237,12 +239,13 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
       <section>
         <h2>What it plays</h2>
         <div class="parts">
-          <span class="part rest tag">Rest</span><span class="soft">Nobody there. Loops.</span>
+          <span class="part rest tag">Rest</span><span class="soft">Nobody there. Loops, or stays still.</span>
           <span class="part greeting tag">Greeting</span><span class="soft">Someone arrives.</span>
           <span class="part extra tag">Extra</span><span class="soft">They stay. A short routine.</span>
           <span class="part signoff tag">Sign-off</span><span class="soft">They leave.</span>
         </div>
-        <p class="soft">Anywhere from 1 to 32 work. One alone is the greeting. Past four, the rest are extras.</p>
+        <p class="soft">Anywhere from 1 to 32 work. One alone is the greeting. Past four, the others are extras.</p>
+        <p class="soft">Any of them can be tiny or completely still. Less movement means less servo wear, and rest runs all day.</p>
       </section>
       <section>
         <h2>Room for animations</h2>
@@ -286,12 +289,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
       <section>
         <h3>Animation order</h3>
         <div class="slots" id="slots"></div>
-      </section>
-      <section>
-        <h3>Motion sensor wire</h3>
-        <div class="choice" id="sensor" role="group" aria-label="Motion sensor wire">
-          <button type="button" data-v="high">Sends power</button><button type="button" data-v="low">Goes to ground</button>
-        </div>
+        <p class="soft note">Rest can be completely still. It runs all day, so less movement means less servo wear.</p>
       </section>
       <section id="yours">
         <h3>Your animations</h3>
@@ -351,7 +349,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
   };
   var ROLES = { rest: ["Rest", "PIZZA_ANIM_REST"], greeting: ["Greeting", "PIZZA_ANIM_GREETING"], signoff: ["Sign-off", "PIZZA_ANIM_SIGNOFF"], extra: ["Extra"] };
   function defaults() {
-    var s = { order: ["extra", "extra", "extra", "extra"], sensor: get("PIZZA_PIR_ACTIVE") === "HIGH" ? "high" : "low" };
+    var s = { order: ["extra", "extra", "extra", "extra"] };
     for (var k in KNOBS) s[k] = +get(KNOBS[k].define) / KNOBS[k].unit;
     for (var r in ROLES) if (ROLES[r][1] && +get(ROLES[r][1]) >= 0) s.order[+get(ROLES[r][1])] = r;
     return s;
@@ -363,8 +361,6 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
     var text = CONFIG, set = function (name, v) { text = text.replace(define(name), function (_, a) { return a + v; }); };
     for (var k in KNOBS) set(KNOBS[k].define, now[k] * KNOBS[k].unit);
     for (var r in ROLES) if (ROLES[r][1]) set(ROLES[r][1], now.order.indexOf(r));
-    set("PIZZA_PIR_INPUT", now.sensor === "high" ? "INPUT" : "INPUT_PULLUP");
-    set("PIZZA_PIR_ACTIVE", now.sensor === "high" ? "HIGH" : "LOW");
     return text;
   }
 
@@ -395,7 +391,6 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
     };
     slot.append(el("span", "", i + 1), pick); $("slots").append(slot);
   });
-  $("sensor").onclick = function (e) { if (e.target.dataset.v) { now.sensor = e.target.dataset.v; draw(); } };
 
   // ---- the two stories, drawn to scale ----
   var PLAY = 8, THERE = 4; // seconds, stand-ins for an animation and a short look
@@ -426,7 +421,6 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
     var out = [], k;
     for (k in KNOBS) if (now[k] !== base[k]) out.push([KNOBS[k].label, shown(k, base[k]), shown(k, now[k])]);
     if (now.order.join() !== base.order.join()) out.push(["Animation order", "", "changed"]);
-    if (now.sensor !== base.sensor) out.push(["Sensor wire", "", now.sensor === "low" ? "to ground" : "power"]);
     if (ready()) out.push(["Animations", "", "added"]);
     return out;
   }
@@ -435,15 +429,14 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
   function draw() {
     for (var k in KNOBS) { var d = KNOBS[k]; d.input.value = now[k]; d.output.textContent = shown(k, now[k]); d.input.style.setProperty("--at", (now[k] - d.min) / (d.max - d.min) * 100 + "%"); }
     document.querySelectorAll("#slots .slot").forEach(function (s, i) { s.className = "slot part " + now.order[i]; s.lastChild.value = now.order[i]; });
-    document.querySelectorAll("#sensor button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === now.sensor); });
     document.querySelector('[data-show="warmup"]').textContent = now.warmup;
     stories();
     var list = changes();
     $("changes").replaceChildren.apply($("changes"), list.map(function (c) { var li = el("li"), v = el("span"); if (c[1]) v.append(el("s", "", c[1])); v.append(c[2]); li.append(el("span", "", c[0]), v); return li; }));
     code();
     $("copy").textContent = "Copy";
-    $("go").textContent = SANDBOXED ? "Copy the code" : list.length ? "Download my version" : "Download";
-    $("undo").hidden = !list.length;
+    $("go").textContent = SANDBOXED ? "Copy the code" : "Download my version";
+    $("undo").hidden = $("go").hidden = !list.length;
   }
 
   // ---- the same settings as code ----
@@ -493,14 +486,15 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
     document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
   }
   function firmware() { return Uint8Array.from(atob(FIRMWARE), function (c) { return c.charCodeAt(0); }); }
-  $("go").onclick = function () {
-    if (SANDBOXED) { look("editor"); copy(); this.textContent = "Copied"; return; }
+  function download() {
+    if (SANDBOXED) { look("editor"); copy(); $("go").textContent = "Copied"; return; }
     var files = {}, list = changes();
     if (list.length) files[FOLDER + "PizzaConfig.h"] = new TextEncoder().encode(config());
     if (ready()) EXPORTS.forEach(function (n) { files[FOLDER + n] = exported[n]; });
     save(list.length ? "pizza-my-version.zip" : "pizza.zip", patchZip(firmware(), files));
-  };
-  if (!SANDBOXED) $("plain").onclick = function (e) { e.preventDefault(); save("pizza.zip", firmware()); };
+  }
+  $("go").onclick = download;
+  if (!SANDBOXED) $("plain").onclick = function (e) { e.preventDefault(); download(); };
   $("undo").onclick = function () { now = defaults(); exported = {}; $("drop").classList.remove("has"); $("dropText").textContent = "Drop the two exported files"; draw(); };
   if (SANDBOXED) { $("yours").hidden = true; $("add").textContent = "Put both files next to the .ino."; }
   look("tune"); draw();
