@@ -44,11 +44,8 @@ namespace PizzaDirector
     // every loop. playing: is any animation running right now.
     Order update(bool motion, bool playing, unsigned long nowMs);
 
-    // what it is doing, for the debug display: "resting", "greeting", "bit 4", ...
+    // what it is doing, for the tests: "resting", "greeting", "bit 4", ...
     const char *describe();
-
-    // true while it is putting on an animation for someone, as opposed to resting or waiting
-    bool performing();
 } // namespace PizzaDirector
 
 #endif

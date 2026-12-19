@@ -2,7 +2,6 @@
 #include "src/AbstractEffector.h"
 #include "src/Outgoing.h"
 #include "src/BottangoCore.h"
-#include "PizzaDebugDisplay.h" // PIZZA: every PizzaDebug:: call below is ours, and is a no-op with the display off
 #include "PizzaShow.h"         // PIZZA
 
 namespace Callbacks
@@ -17,15 +16,12 @@ namespace Callbacks
     // If you have effector registration specific needs, you should use onEffectorRegistered
     void onThisControllerStarted()
     {
-        // PIZZA: this fires after the app's handshake, and also at boot when playing exported animations
-        PizzaDebug::setMode(BottangoCore::isOffline() ? PizzaDebug::MODE_EXPORTED : PizzaDebug::MODE_LIVE);
     }
 
     // called after the controller recieves a stop command. The controller will stop all movement, deregister all effectors
     // After which this call back is triggered.
     void onThisControllerStopped()
     {
-        PizzaDebug::setMode(PizzaDebug::MODE_STOPPED); // PIZZA
     }
 
     // called each loop cycle. If you have timing based code you'd like to utilize outside of the Bottango animation
@@ -50,7 +46,6 @@ namespace Callbacks
     // This callback occurs AFTER all effectors process their movement, at the end of the loop.
     void onLateLoop()
     {
-        PizzaDebug::tick(); // PIZZA: the debug display draws here, one small piece per loop
 
         // EX: Request stop on driver, and disconnect all active connections
         // Outgoing::outgoing_requestShutdown();
@@ -79,11 +74,6 @@ namespace Callbacks
     // called by an effector when registered, after registration is complete
     void onEffectorRegistered(AbstractEffector *effector)
     {
-        // PIZZA: a row on the debug display, labelled with the identifier (the pin, for a servo)
-        char pizzaIdentifier[9];
-        effector->getIdentifier(pizzaIdentifier, 9);
-        PizzaDebug::effectorAdded(effector, pizzaIdentifier);
-
         // example, turn on built in LED if effector registered with identifier "1";
 
         // char effectorIdentifier[9];
@@ -99,8 +89,6 @@ namespace Callbacks
     // called by an effector when deregistered, before deregistration is complete
     void onEffectorDeregistered(AbstractEffector *effector)
     {
-        PizzaDebug::effectorRemoved(effector); // PIZZA
-
         // example, turn off built in LED if effector registered with identifier "1";
 
         // char effectorIdentifier[9];
@@ -117,8 +105,6 @@ namespace Callbacks
     // didChange is true if different from last update called
     void effectorSignalOnLoop(AbstractEffector *effector, int signal, bool didChange)
     {
-        PizzaDebug::effectorSignal(effector, signal); // PIZZA: for a servo, signal is the pulse in microseconds
-
         // example, set built in led for effector with identifier "1" based on if signal is greater than 1500
 
         // char effectorIdentifier[9];
