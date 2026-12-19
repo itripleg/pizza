@@ -10,6 +10,8 @@ CodeCommandStreamDataSource::CodeCommandStreamDataSource(const char *const *data
 
     const char *ptr = (const char *)pgm_read_ptr(&this->dataArray[0]);
     this->currentDataStringLength = strlen_P(ptr);
+    // PIZZA: an animation with nothing in it is over at once. Without this it never ends.
+    this->dataComplete = arrayLength == 1 && this->currentDataStringLength == 0;
 }
 
 CodeCommandStreamDataSource::CodeCommandStreamDataSource(const char *const *dataArray, int8_t arrayLength, const char *loopCharStream) : AbstractCommandStreamDataSource()
@@ -20,6 +22,8 @@ CodeCommandStreamDataSource::CodeCommandStreamDataSource(const char *const *data
 
     const char *ptr = (const char *)pgm_read_ptr(&this->dataArray[0]);
     this->currentDataStringLength = strlen_P(ptr);
+    // PIZZA: an animation with nothing in it is over at once. Without this it never ends.
+    this->dataComplete = arrayLength == 1 && this->currentDataStringLength == 0;
 }
 
 void CodeCommandStreamDataSource::getNextCommand(char *output, bool shouldLoop, bool peek)
