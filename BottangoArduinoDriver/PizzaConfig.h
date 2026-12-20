@@ -4,7 +4,7 @@
 // Everything the pizza adds on top of the stock Bottango driver is switched here.
 
 // !! PIR !!
-// The pin the PIR's output lands on (after the divider), and how to read it.
+// The pin the PIR's output lands on (brought down to 5V), and how to read it.
 // A PIR that drives the pin high on motion: INPUT and HIGH.
 // A relay or open collector PIR that pulls the pin to ground on motion: INPUT_PULLUP and LOW.
 // Comment out PIZZA_PIR_PIN if no PIR is wired (the director needs it).

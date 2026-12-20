@@ -99,9 +99,9 @@ Servo power comes from its own supply, never from the Mega's 5V pin. All the gro
 
 ### The motion sensor
 
-It runs on 12V, and its output reaches pin 2 through a divider: 10k from the output to the pin,
-4.7k from the pin to ground, which brings 12V down to about 3.8V. If it is ever replaced with
-one that switches to ground instead, wire that straight to the pin and set `PIZZA_PIR_INPUT` to
+It runs on 12V and puts out 12V when it sees motion. A buck converter on that output brings it
+down to 5V for pin 2. Its output must be set to 5V before it is connected to the Mega. If the
+sensor is ever replaced with one that switches to ground instead, wire that straight to the pin and set `PIZZA_PIR_INPUT` to
 `INPUT_PULLUP` and `PIZZA_PIR_ACTIVE` to `LOW`. 12V straight into a Mega pin destroys it.
 
 ## How it decides what to play
