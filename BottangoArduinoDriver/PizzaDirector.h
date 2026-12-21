@@ -5,7 +5,8 @@
 
 // Decides which animation plays next, from two facts: is the PIR seeing motion, and is
 // an animation playing. It knows nothing about Bottango or pins: PizzaShow.cpp feeds it
-// and carries out its orders, and tools/director-test runs it on a PC with a fake clock.
+// and carries out its orders, and the director-test tool on the
+// bottango branch runs it on a PC with a fake clock.
 namespace PizzaDirector
 {
     struct Settings

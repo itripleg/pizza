@@ -60,9 +60,10 @@ namespace PizzaShow
 
         // The driver has playback rules of its own, set per animation in Bottango's export
         // dialog: play on a pin, play when idle. Left on they would start animations behind
-        // the director's back, so they are switched off here. "Play on start" cannot be
-        // reached from outside the driver; the director's first order overrides it once
-        // the PIR has warmed up.
+        // the director's back, so they are switched off here. Two things slip through before
+        // that happens, both during the PIR warm-up, and the director's first order overrides
+        // them: "play on start", which cannot be reached from outside the driver, and one pin
+        // trigger, which the driver can act on in the same loop that finishes the setup.
         void takeOverPlayback()
         {
             for (int i = 0; i < ExportedAnimationPlaybackControl::animationConfigs.size(); i++)
@@ -80,6 +81,9 @@ namespace PizzaShow
         void beginDirector()
         {
             takeOverPlayback();
+            // The driver's setup sets every "play on pin" pin to plain INPUT. If that is the
+            // PIR pin, it would lose the pull-up a sensor that switches to ground needs.
+            pinMode(PIZZA_PIR_PIN, PIZZA_PIR_INPUT);
 
             PizzaDirector::Settings settings;
             settings.rest = PIZZA_ANIM_REST;
