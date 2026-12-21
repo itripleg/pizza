@@ -6,6 +6,7 @@ on the Mega so the pizza runs without a computer.
 
 The zip includes **Start here.html**. Open it in a browser for a visual guide, the wiring, and a
 settings page that makes you an adjusted copy of this firmware with no code to edit. It works offline.
+The page is built from the `bottango` branch; a plain checkout of this branch does not have it.
 
 ## Quick start
 
@@ -100,7 +101,9 @@ Servo power comes from its own supply, never from the Mega's 5V pin. All the gro
 ### The motion sensor
 
 It runs on 12V and puts out 12V when it sees motion. A buck converter on that output brings it
-down to 5V for pin 2. Its output must be set to 5V before it is connected to the Mega. If the
+down to 5V for pin 2. Its output must be set to 5V before it is connected to the Mega. A 10 kΩ
+resistor from pin 2 to ground pulls the pin low when the sensor goes quiet: without it the
+converter's output can float or hold its charge, and the pizza thinks someone is still there. If the
 sensor is ever replaced with one that switches to ground instead, wire that straight to the pin and set `PIZZA_PIR_INPUT` to
 `INPUT_PULLUP` and `PIZZA_PIR_ACTIVE` to `LOW`. 12V straight into a Mega pin destroys it.
 

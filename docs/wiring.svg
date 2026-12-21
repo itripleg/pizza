@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 660" role="img" aria-labelledby="t">
-<title id="t">Pizza wiring: motion sensor through a 12 V to 5 V buck converter to D2; five servos on D5 to D9, powered from a 7.5 V supply through a fuse block; all grounds joined at the Mega</title>
+<title id="t">Pizza wiring: motion sensor through a 12 V to 5 V buck converter to D2, with a 10 kΩ pull-down from D2 to ground; five servos on D5 to D9, powered from a 7.5 V supply through a fuse block; all grounds joined at the Mega</title>
 <style>
 text{fill:#fafafa;font:12.5px ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
 .l{font:600 13.5px ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif}.m{fill:#9ca3af}.s{font-size:11.5px}
@@ -21,6 +21,7 @@ text{fill:#fafafa;font:12.5px ui-monospace,"Cascadia Mono",Consolas,Menlo,monosp
 <rect class="part" x="236" y="54" width="116" height="56" rx="10"/><text class="l" x="294" y="79" text-anchor="middle">Buck converter</text><text class="m s" x="294" y="97" text-anchor="middle">12 V to 5 V</text>
 <path class="w gnd" d="M294 110V126"/><use href="#g" x="294" y="126"/>
 <circle class="fr" cx="432" cy="82" r="5.5"/><text x="452" y="86">D2</text>
+<circle class="fr" cx="392" cy="82" r="4"/><path class="w gnd" d="M392 82V100l-6 3 12 6-12 6 12 6-12 6 6 3V146"/><use href="#g" x="392" y="146"/><text class="s fg" x="380" y="126" text-anchor="end">10 kΩ</text>
 <path class="w pwr" d="M60 198V508"/><path class="w gnd" d="M84 214V508"/>
 <path class="w pwr" d="M60 198H130"/><path class="w gnd" d="M84 214H130"/><path class="w sig" d="M270 206H432"/><rect class="part" x="130" y="189" width="140" height="34" rx="8"/><text class="l" x="200" y="211" text-anchor="middle">Eye left/right</text><circle class="fs" cx="432" cy="206" r="5.5"/><text x="452" y="210">D5</text>
 <path class="w pwr" d="M60 242H130"/><path class="w gnd" d="M84 258H130"/><path class="w sig" d="M270 250H432"/><circle class="fp" cx="60" cy="242" r="4"/><circle class="fg" cx="84" cy="258" r="4"/><rect class="part" x="130" y="233" width="140" height="34" rx="8"/><text class="l" x="200" y="255" text-anchor="middle">Eye up/down</text><circle class="fs" cx="432" cy="250" r="5.5"/><text x="452" y="254">D6</text>
