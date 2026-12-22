@@ -29,13 +29,18 @@
 // -1 means the pizza has no such part. Every animation not named here is an extra.
 // These fit an export of four: rest, greeting, sign-off, extra. With fewer, the missing parts
 // are skipped. With only one, that one is the greeting, whatever index the others have: it
-// plays when someone arrives, again while they stay, and the pizza sits still otherwise.
+// plays once when someone arrives, and the pizza sits still otherwise.
 #define PIZZA_ANIM_REST 0     // loops while nobody is there. -1: sit still
 #define PIZZA_ANIM_GREETING 1 // plays once when someone arrives
 #define PIZZA_ANIM_SIGNOFF 2  // plays once when they have gone
 
 // A PIR's output is not to be trusted for a while after power on.
 #define PIZZA_PIR_WARMUP_MS 30000
+
+// With no extras (one animation, for example), the sensor is ignored for this long after the
+// greeting ends. After that it plays again as soon as the sensor sees someone, whether they
+// stayed or just arrived. Longer: closer to once per visitor. With extras this does nothing.
+#define PIZZA_COOLDOWN_MS 60000
 
 // Someone counts as still there for this long after the PIR last saw them.
 // Covers the dead time a PIR has after its output drops.

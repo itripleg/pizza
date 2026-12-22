@@ -23,6 +23,9 @@ namespace PizzaDirector
 
         uint8_t extrasBeforeBreather; // 0: never take one
         unsigned long breatherMs;
+
+        // with no extras: motion is ignored for this long after the greeting ends
+        unsigned long cooldownMs;
     };
 
     struct Order

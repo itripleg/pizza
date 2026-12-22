@@ -95,6 +95,7 @@ namespace PizzaShow
             settings.gapMaxMs = PIZZA_GAP_MAX_MS;
             settings.extrasBeforeBreather = PIZZA_EXTRAS_BEFORE_BREATHER;
             settings.breatherMs = PIZZA_BREATHER_MS;
+            settings.cooldownMs = PIZZA_COOLDOWN_MS;
             PizzaDirector::begin(settings, GeneratedCodeAnimations::getAnimationCount(), millis());
         }
     } // namespace
@@ -107,6 +108,7 @@ namespace PizzaShow
 #endif
 #ifdef PIZZA_PIR_PIN
         pinMode(PIZZA_PIR_PIN, PIZZA_PIR_INPUT);
+        pinMode(LED_BUILTIN, OUTPUT);
 #endif
     }
 
@@ -133,6 +135,7 @@ namespace PizzaShow
         }
 
         bool motion = digitalRead(PIZZA_PIR_PIN) == PIZZA_PIR_ACTIVE;
+        digitalWrite(LED_BUILTIN, motion ? HIGH : LOW); // the Mega's own light: what the PIR says right now
         PizzaDirector::Order order = PizzaDirector::update(motion, playing, millis());
         if (order.kind == PizzaDirector::Order::START)
         {

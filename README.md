@@ -14,7 +14,7 @@ The page is built from the `bottango` branch; a plain checkout of this branch do
 
 1. Plug it in. The servos go to their start position.
 2. Give it 30 seconds. The motion sensor needs that long to settle, and is ignored until then.
-3. Walk up to it. It plays, and keeps going while someone is there.
+3. Walk up to it. It plays.
 
 There is nothing to switch on or log in to. If it ever misbehaves, unplug it, wait a few
 seconds and plug it back in. Keep fingers clear of it while it has power: it can move at
@@ -54,7 +54,7 @@ Both work, with nothing to change.
 
 | Exported | What happens |
 |---|---|
-| **One** | Still until someone arrives, then it plays. It plays again while they stay. |
+| **One** | Still until someone arrives, then it plays once. After a cooldown of 60 s it is ready for the next person. |
 | **Four** | In this order: a **rest** loop for when nobody is there, a **greeting**, a **sign-off** for when they leave, and an **extra**, a short routine for people who stay after the greeting. |
 | **More** | The first three as above. All the others are extras, shuffled. |
 
@@ -79,7 +79,8 @@ uses" percentage the Arduino IDE prints: animations run out of room long before 
 
 | What you see | What to do |
 |---|---|
-| Nothing happens when you walk up | Wait 30 seconds after plugging in, then walk past the sensor. |
+| Nothing happens when you walk up | Wait 30 seconds after plugging in, then walk past the sensor. With one animation, also wait out the cooldown after it last played. |
+| It plays too often, or for nobody | Watch the small light on the Mega: it is on while the sensor sees something. Then change the cooldown, or the sensor's one knob. |
 | It never stops | The sensor is seeing something (heat, a fan, sunlight) or is wired wrongly. Clear its view for a minute, then try its one knob. |
 | The small light on the Mega blinks fast and nothing moves | The animations are too big. Use fewer keyframes, export and upload again. The Serial Monitor at 115200 says by how much. |
 | Upload stops with `value of ... too large for field of 2 bytes` | The same: the animations are far too big. |
@@ -136,7 +137,8 @@ A motion sensor can only say "someone moved lately", so the show is built on how
 |---|---|
 | nobody there | the rest loop, or nothing if there is none |
 | someone arrives | the greeting, once |
-| still there when an animation ends | a pause of 1 to 4 s, then an extra (or the greeting again, if there are no extras) |
+| still there when an animation ends | a pause of 1 to 4 s, then an extra |
+| still there, but there are no extras | nothing for the 60 s cooldown, then the greeting again if the sensor still sees someone |
 | gone when an animation ends | the sign-off, if there is one, then back to rest |
 
 - A greeting, extra or sign-off is never cut short. Only the rest loop is interrupted, so keep
@@ -144,9 +146,11 @@ A motion sensor can only say "someone moved lately", so the show is built on how
 - Extras are dealt like a shuffled deck: every one comes up before any repeats.
 - After the greeting and 6 more animations in one visit, it signs off and rests for 20 s
   whoever is watching. That lets the servos cool, and stops a sensor stuck on from running
-  the show for ever. With one long animation that is seven plays in a row: lower
-  `PIZZA_EXTRAS_BEFORE_BREATHER` if the servos get hot.
-- Someone counts as still there for 4 s after the sensor last saw them.
+  the show for ever.
+- With no extras, the sensor is ignored during the cooldown. Someone who arrives in the middle
+  of it and stays gets their play when it ends.
+- Someone counts as still there for 4 s after the sensor last saw them. That only delays the
+  sign-off: the next animation needs the sensor to have seen them since the last one ended.
 
 These rules replace the play on start, idle and pin trigger settings in Bottango's export dialog.
 
@@ -158,6 +162,7 @@ The easy way is the Settings tab of `Start here.html`. By hand, they are all in 
 |---|---|
 | `PIZZA_PIR_PIN`, `PIZZA_PIR_INPUT`, `PIZZA_PIR_ACTIVE` | where the sensor is and how to read it |
 | `PIZZA_ANIM_REST`, `_GREETING`, `_SIGNOFF` | which animation plays which part, -1 for none |
+| `PIZZA_COOLDOWN_MS` | with one animation: how long before it can play again |
 | `PIZZA_PIR_WARMUP_MS`, `PIZZA_LINGER_MS`, `PIZZA_GAP_MIN_MS`, `PIZZA_GAP_MAX_MS` | timing |
 | `PIZZA_EXTRAS_BEFORE_BREATHER`, `PIZZA_BREATHER_MS` | the forced rest |
 | `PIZZA_DIRECTOR` | comment it out to use Bottango's own playback settings instead |
