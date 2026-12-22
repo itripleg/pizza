@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 660" role="img" aria-labelledby="t">
-<title id="t">Pizza wiring: motion sensor through a 12 V to 5 V buck converter to D2, with a recommended (not yet fitted) 10 kΩ pull-down from D2 to ground; five servos on D5 to D9, powered from a 7.5 V supply through a fuse block; all grounds joined at the Mega</title>
+<title id="t">Pizza wiring: motion sensor through a 12 V to 5 V buck converter to D2, with a recommended (not yet fitted) 10 kΩ pull-down from D2 to ground; five servos on D5 to D9, powered from a 7.5 V supply through a fuse block; every ground, the sensor and buck converter included, joined at the Mega</title>
 <style>
 text{fill:#fafafa;font:12.5px ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
 .l{font:600 13.5px ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif}.m{fill:#9ca3af}.s{font-size:11.5px}
@@ -35,8 +35,9 @@ text{fill:#fafafa;font:12.5px ui-monospace,"Cascadia Mono",Consolas,Menlo,monosp
 <path class="w pwr" d="M60 568V592"/><path class="w gnd" d="M84 568V592"/>
 <rect class="part" x="20" y="592" width="360" height="54" rx="10"/><text class="l" x="36" y="615">Servo supply</text><text class="m s" x="36" y="634">Mean Well RSP-320-7.5, 7.5 V 40 A</text>
 <rect class="part" x="420" y="508" width="200" height="138" rx="10"/>
-<path class="w sig" d="M438 536H474"/><text x="488" y="540">servo signal</text>
-<path class="w pir" d="M438 564H474"/><text x="488" y="568">sensor signal</text>
-<path class="w pwr" d="M438 592H474"/><text x="488" y="596">power</text>
-<path class="w gnd" d="M438 620H474"/><text x="488" y="624">ground</text>
+<path class="w sig" d="M438 530H474"/><text x="488" y="534">servo signal</text>
+<path class="w pir" d="M438 554H474"/><text x="488" y="558">sensor signal</text>
+<path class="w pwr" d="M438 578H474"/><text x="488" y="582">power</text>
+<path class="w gnd" d="M438 602H474"/><text x="488" y="606">ground</text>
+<use href="#g" x="456" y="618"/><text x="488" y="630">joined at GND</text>
 </svg>

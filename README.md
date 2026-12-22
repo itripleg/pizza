@@ -96,7 +96,24 @@ As built, for reference.
 
 ![wiring](docs/wiring.svg)
 
-Servo power comes from its own supply, never from the Mega's 5V pin. All the grounds are joined.
+Servo power comes from its own supply, never from the Mega's 5V pin. All the grounds are joined,
+including the sensor's and the buck converter's.
+
+### Servo limits
+
+Each servo's range is set in Bottango (its min and max signal) and goes into every export. The
+driver never sends a servo past it, so these numbers are what keeps the mechanism safe. Set
+them once in the Bottango project and do not widen them to make an animation fit.
+
+| Servo | Pin | Range (µs) | Home (µs) | Direction | Checked |
+|---|---|---|---|---|---|
+| Eye left/right | D5 | 1000–2000 | 1500 | lower looks to your left, facing the pizza | not yet |
+| Eye up/down | D6 | 1000–2000 | 1590 | higher looks up | not yet |
+| Blink | D7 | 1291–2000 | 1650 (open) | higher closes | not yet |
+| Brow | D8 | 1000–2000 | 1202 | not attached yet | not yet |
+| Wave | D9 | **1000–1262** | 1262 (arm at rest) | lower moves the arm out of rest | yes |
+
+The servos run at 7.5 V from the supply, so each one must be rated for 7.5 V.
 
 ### The motion sensor
 
