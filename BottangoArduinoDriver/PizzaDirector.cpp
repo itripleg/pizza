@@ -35,6 +35,13 @@ namespace PizzaDirector
         unsigned long restUntilMs = 0;
         bool breather = false;
 
+        // Motion only counts towards the next animation if it was seen since the last one
+        // ended, and after its cooldown. The linger alone would let a PIR that has already
+        // gone quiet start another.
+        bool freshMotion = false;
+        bool cooling = false;
+        unsigned long coolUntilMs = 0;
+
         uint8_t extrasThisVisit = 0;
 
         // the extras, dealt like a shuffled deck: every one comes up before any repeats
@@ -199,16 +206,23 @@ namespace PizzaDirector
         state = WARMING;
         startedMs = nowMs;
         motionSeen = false;
+        freshMotion = false;
+        cooling = false;
         breather = false;
         extrasThisVisit = 0;
     }
 
     Order update(bool motion, bool playing, unsigned long nowMs)
     {
+        if (cooling && reached(nowMs, coolUntilMs))
+        {
+            cooling = false;
+        }
         if (motion)
         {
             lastMotionMs = nowMs;
             motionSeen = true;
+            freshMotion = freshMotion || !cooling;
         }
         bool present = motionSeen && (nowMs - lastMotionMs) <= settings.lingerMs;
 
@@ -218,6 +232,7 @@ namespace PizzaDirector
             if (reached(nowMs, startedMs + settings.warmupMs))
             {
                 motionSeen = false; // whatever the PIR did while warming up does not count
+                freshMotion = false;
                 breather = false;
                 return rest(nowMs);
             }
@@ -228,10 +243,9 @@ namespace PizzaDirector
             {
                 breather = false;
             }
-            if (present && reached(nowMs, restUntilMs))
+            if (present && freshMotion && !breather)
             {
                 stirRandom(nowMs);
-                breather = false;
                 extrasThisVisit = 0;
                 if (has(settings.greeting))
                 {
@@ -250,6 +264,9 @@ namespace PizzaDirector
             {
                 return rest(nowMs);
             }
+            cooling = bagSize == 0 && settings.cooldownMs > 0;
+            coolUntilMs = nowMs + settings.cooldownMs;
+            freshMotion = motion && !cooling;
             if (!present || breatherDue())
             {
                 return leave(nowMs);
@@ -263,7 +280,7 @@ namespace PizzaDirector
             {
                 return leave(nowMs);
             }
-            if (reached(nowMs, pauseUntilMs))
+            if (freshMotion && reached(nowMs, pauseUntilMs))
             {
                 return nextExtra();
             }

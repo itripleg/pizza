@@ -127,7 +127,7 @@ static std::vector<int> starts(const Run &run)
 int main()
 {
     // the settings in PizzaConfig.h as shipped: rest 0, greeting 1, sign-off 2, the rest extras
-    Settings standard = {0, 1, 2, 30000, 4000, 1000, 4000, 6, 20000};
+    Settings standard = {0, 1, 2, 30000, 4000, 1000, 4000, 6, 20000, 60000};
     std::vector<unsigned long> eight = {8000, 3000, 3000, 5000, 5000, 5000, 5000, 5000};
 
     // ---- one visit: someone is there from 40 s to 65 s ----
@@ -237,7 +237,7 @@ int main()
 
     // ---- a single exported animation, no rest loop, no sign-off ----
     {
-        Settings one = {-1, 0, -1, 30000, 4000, 1000, 4000, 0, 20000};
+        Settings one = {-1, 0, -1, 30000, 4000, 1000, 4000, 0, 20000, 0};
         Run run = simulate(one, {3000}, 120000, [](unsigned long t) { return t >= 40000 && t < 60000; });
         std::vector<int> s = starts(run);
         bool allZero = !s.empty();
@@ -246,8 +246,8 @@ int main()
             allZero = allZero && i == 0;
         }
         check(run.events.size() >= 3 && run.events[0].kind == Order::STOP && allZero && s.size() >= 3 && run.events.back().kind == Order::STOP,
-              "one animation only: it replays while they stay, and stops when they go");
-        check(noneCutShort(run), "one animation only: nothing was cut short");
+              "one animation, no cooldown: it replays while they stay, and stops when they go");
+        check(noneCutShort(run), "one animation, no cooldown: nothing was cut short");
     }
 
     // ---- the same, with the config as shipped: no setting to change for one animation ----
@@ -259,11 +259,65 @@ int main()
         {
             onceEach = onceEach && !(e.kind == Order::START && (e.index != 0 || e.loop));
         }
-        check(s.size() == 2 && onceEach && run.events[0].kind == Order::STOP && run.events[1].atMs >= 40000 && run.events[1].atMs < 40010,
-              "one long animation, shipped settings: still until someone arrives, then it plays");
+        check(s.size() == 1 && onceEach && run.events[0].kind == Order::STOP && run.events[1].atMs >= 40000 && run.events[1].atMs < 40010,
+              "one long animation, shipped settings: still until someone arrives, then it plays once");
         check(run.events.back().kind == Order::STOP && noneCutShort(run), "one long animation, shipped settings: it finishes after they go, then still");
         Run alone = simulate(standard, {90000}, 600000, [](unsigned long) { return false; });
         check(starts(alone).empty(), "one long animation, shipped settings: nobody there, nothing plays");
+    }
+
+    // ---- one 20 s animation and the 60 s cooldown: it plays from 40 s to 60 s, cooling until 120 s ----
+    {
+        std::vector<unsigned long> single = {20000};
+        auto playedAt = [&](unsigned long runMs, const std::function<bool(unsigned long)> &motionAt) {
+            Run run = simulate(standard, single, runMs, motionAt);
+            std::vector<unsigned long> at;
+            for (const Event &e : run.events)
+            {
+                if (e.kind == Order::START)
+                {
+                    at.push_back(e.atMs);
+                }
+            }
+            check(noneCutShort(run), "  nothing was cut short");
+            return at;
+        };
+        auto near = [](unsigned long at, unsigned long want) { return at >= want && at < want + 10; };
+        std::vector<unsigned long> at = playedAt(400000, [](unsigned long t) { return t >= 40000 && t < 115000; });
+        check(at.size() == 1, "cooldown: a sensor that stays on for 75 s still gets one play");
+        at = playedAt(400000, [](unsigned long t) { return (t >= 40000 && t < 42000) || (t >= 70000 && t < 72000) || (t >= 117000 && t < 119000); });
+        check(at.size() == 1, "cooldown: tripping it again during the cooldown does nothing, even right before the end");
+        at = playedAt(250000, [](unsigned long t) { return t >= 40000; });
+        check(at.size() == 3 && near(at[1], 120000) && near(at[2], 200000), "cooldown: a sensor that never goes quiet gets a play every 80 s");
+        at = playedAt(400000, [](unsigned long t) { return (t >= 40000 && t < 42000) || (t >= 100000 && t < 125000); });
+        check(at.size() == 2 && near(at[1], 120000), "cooldown: someone who comes during it and stays gets a play when it is over");
+        at = playedAt(400000, [](unsigned long t) { return (t >= 40000 && t < 42000) || (t >= 150000 && t < 152000); });
+        check(at.size() == 2 && near(at[1], 150000), "cooldown: someone who comes after it gets a play at once");
+    }
+
+    // ---- a sensor that has gone quiet must not start another, however short the pause ----
+    {
+        // 5 s animations, the sensor on for 4 s: it is quiet before the greeting ends, but the linger runs on
+        bool quiet = true;
+        for (unsigned long shift = 0; shift < 4000; shift += 200)
+        {
+            Run run = simulate(standard, {8000, 5000, 3000, 5000}, 80000, [=](unsigned long t) { return t >= 40000 + shift && t < 44000 + shift; });
+            for (int i : starts(run))
+            {
+                quiet = quiet && i != 3;
+            }
+        }
+        check(quiet, "no extra for someone the sensor has not seen since the greeting ended");
+    }
+
+    // ---- 25 days without a visitor, past the half way point of the clock ----
+    {
+        begin(standard, 1, 0);
+        update(false, false, 30000);
+        update(false, false, 1000000000UL);
+        update(false, false, 2000000000UL);
+        update(false, false, 2500000000UL);
+        check(update(true, false, 2500000010UL).kind == Order::START, "25 days alone: the next visitor still gets the greeting");
     }
 
     // ---- the planned export of four: rest, greeting, sign-off, one extra ----
